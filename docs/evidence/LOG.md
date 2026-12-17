@@ -1,0 +1,159 @@
+# RescueLab evidence log
+
+## 2026-12-17 — M0 eligibility and local tooling
+
+Baseline reviewed at `abc0024`. The [competition rules](https://builder.aws.com/build/hackathons/f6996585-e410-3e91-911c-cffaf779e7ae/amplify-your-ideas?tab=rules) exclude specific places of residence. Ecuador is absent from that list. Personal eligibility remains unverified. Participants must be 18 or older, have a Builder Center profile and meet Amazon employment, family and household restrictions. One entry per person or team, up to five members.
+
+### Installation evidence
+
+Installed the [official AWS toolkit](https://github.com/aws/agent-toolkit-for-aws/tree/bb3910f9aa7812dd508ac84823e1416a346c6482) in Codex CLI 0.150.1 on Windows. Retried the marketplace checkout with Git long paths enabled for that process only. Selected output below omits local paths.
+
+```text
+> codex plugin marketplace add aws/agent-toolkit-for-aws
+Added marketplace `agent-toolkit-for-aws` from https://github.com/aws/agent-toolkit-for-aws.git.
+> codex plugin add aws-core@agent-toolkit-for-aws
+Added plugin `aws-core` from marketplace `agent-toolkit-for-aws`.
+> codex plugin list
+aws-core@agent-toolkit-for-aws                  installed, enabled  1.4.0
+```
+
+The installed `skills/aws-amplify/SKILL.md` (metadata version 3) and official checkout both produced SHA-256 `A8363F570D7A59E9E2D8A22CD27ABEFBBC981F142ED408AC5B3BEA0F7DF06663`.
+
+### Planning use and remaining evidence
+
+Read the installed skill and its getting-started reference directly for a local RescueLab preflight. Selected Gen 3 for the new web project. AWS CLI 2.32.16 rejected `aws amplifygen3 help` with `Found invalid choice 'amplifygen3'`. Active Node.js 20.19.0 falls below the [Next.js tutorial](https://docs.aws.amazon.com/amplify/latest/userguide/getting-started-next.html) minimum of 22.12. npm 10.8.2 meets the npm 10 minimum. Update the CLI and select a compatible Node release before setup.
+
+No account checks, provisioning, application initialization or build performed. Capture separate proof of actual skill use during application development with the corresponding commit before submission.
+
+## 2026-12-17 — M0 runtime upgrade and Gen 3 checks
+
+NVM for Windows 1.2.2 installed and activated [Node.js 24.24.0 LTS (Krypton)](https://nodejs.org/en/download/archive/v24.24.0) x64. Node.js 20.19.0 remains installed. The active versions meet the [Gen 3 Next.js tutorial](https://docs.aws.amazon.com/amplify/latest/userguide/getting-started-next.html) minimums of Node.js 22.12 and npm 10.
+
+```text
+> nvm current
+v24.24.0
+> node -v
+v24.24.0
+> npm -v
+11.21.3
+> codex --version
+codex-cli 0.178.0-alpha.5
+> codex plugin list
+aws-core@agent-toolkit-for-aws                  installed, enabled  1.4.0
+```
+
+Switching Node versions changed the resolved Codex command from the Node 20 installation to the bundled desktop executable. The local plugin remained enabled.
+
+The [AWS CLI v2 Windows MSI](https://awscli.amazonaws.com/AWSCLIV2.msi) had a valid Amazon Web Services, Inc. Authenticode signature. The initial standard-user upgrade returned MSI 1603 with error 1730 because replacing the system-wide installation required elevation.
+
+Windows reported the elevation prompt was canceled. The final local check confirmed that Gen 3 remains blocked pending an administrator-approved AWS CLI upgrade.
+
+```text
+> aws --version
+aws-cli/2.32.16 Python/3.13.11 Windows/11 exe/AMD64
+> aws amplifygen3 help
+aws: [ERROR]: argument command: Found invalid choice 'amplifygen3'
+```
+
+No AWS account access, resource creation, application code, initialization or build during this attempt.
+
+## 2026-12-17 — M0 AWS CLI retry and Gen 3 verification
+
+Revalidated the Amazon Web Services, Inc. signature and ran the Windows MSI with administrator approval. Installer exit code 0. AWS CLI upgraded from 2.32.16 to 2.44.2. Node.js v24.24.0 and npm 11.21.3 remained active.
+
+```text
+> aws --version
+aws-cli/2.44.2 Python/3.14.10 Windows/11 exe/AMD64
+```
+
+The restricted shell reported exit code 0 but failed to render help. Repeated the checks outside the sandbox with Amplify telemetry disabled and verified the actual help headings and output lengths.
+
+| Local command | Exit code | Heading | Lines |
+|---|---:|---|---:|
+| `aws amplifygen3 help` | 0 | amplifygen3 | 77 |
+| `aws amplifygen3 local init help` | 0 | init | 225 |
+| `aws amplifygen3 deploy help` | 0 | deploy | 485 |
+
+The local Gen 3 CLI prerequisite is satisfied. Only help was requested. No AWS account access, initialization, build, deployment or resource creation. Account permissions, plan availability and end-to-end deployment remain unverified.
+
+## 2026-12-17 — M0 account and cost preflight
+
+The default CLI context had no credentials or region. The single existing named profile specified `us-east-1` but STS rejected its credentials (`InvalidClientTokenId`). No credentials, account identifiers or profile owner details are recorded. A separate local CLI profile does not isolate billing.
+
+The [Amplify pricing guide](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html) describes Basic as the free default with no paid overage option. Allowances are shared across regions in the account. Separate services including CloudWatch Logs, Route 53 and connected AWS services may incur charges. The [Amplify usage page](https://console.aws.amazon.com/amplifygen3/plan/usage) is the account-specific check. The AWS account plan and the Amplify plan are separate. A zero incremental spending target is a project decision, not an account-wide spending cap.
+
+### Verified console observations and spending decision
+
+The owner signed in to the new project account in the AWS console. Billing showed an active AWS Free Plan with 183 days remaining, available promotional credit and zero credit used. Additional activity rewards were unearned. Personal billing amounts and identifiers are omitted from this public repository.
+
+The console showed Ohio (`us-east-2`). Amplify Gen 3 displayed Basic and the following current-cycle usage. This is a point-in-time observation, not a billing forecast or a deployment region decision.
+
+| Metric | Used | Allowance |
+|---|---:|---:|
+| Active CPU | 0 | 18,000 vCPU-seconds |
+| Backend capacity | 0 | 200 BCU-hours |
+| Backend database storage | 0 | 2 GB-months |
+| Compute memory | 0 | 1,440,000 GB-seconds |
+| Data transfer | 0 | 100 GB |
+| Requests | 0 | 1,000,000 |
+
+Verified console read access to Free Tier status, credits, Amplify plan and usage. The separate CLI login did not complete and was canceled. No new CLI profile was saved. CLI identity, IAM role creation, role passing and deployment permissions remain unverified. No account changes, resource creation, Cost Explorer activation, application code or deployment.
+
+Owner permits eligible promotional credit consumption with USD 0 authorized out-of-pocket charges. Keep AWS Free Plan and Amplify Basic. Before any separately approved provisioning, recheck both plans, remaining time, credit coverage and balance. Stop if coverage is uncertain. Avoid paid upgrades and [automatic upgrade triggers](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html), including joining AWS Organizations. Access can end before the displayed deadline if credits run out.
+
+### M0 follow-up — CLI login and IAM verification (2026-12-17)
+
+Interactive AWS CLI login succeeded with a dedicated local profile. STS matched the project account previously observed in the console. Account identifiers, credentials, principal details and account security settings are excluded from this public log.
+
+| Read-only check | Result |
+|---|---|
+| STS GetCallerIdentity | Project account matched |
+| Configured profile region | Ohio (`us-east-2`) |
+| Free Tier GetAccountPlanState | FREE, ACTIVE |
+| Amplify Gen 3 ListApps in Ohio | Success, zero apps |
+| IAM GetAccountSummary, ListRoles, GetPolicy | Success, no policy attached or changed |
+
+The Free Tier result refers to the AWS account. The Amplify Basic evidence remains the earlier console observation. The regional read check does not prove deployment authorization.
+
+Compared the [Amplify permissions example](https://docs.aws.amazon.com/amplify/latest/userguide/security_iam_id-based-policy-examples.html) with the [Gen 3 actions reference](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amplifygen3.html). No suitable deployment principal was available for [IAM policy simulation](https://docs.aws.amazon.com/cli/latest/reference/iam/simulate-principal-policy.html). Before deployment, verify a dedicated least-privilege identity against the chosen workflow. Check app, environment and deployment creation and reads, role lookup and passing, and role creation and policy attachment only if the selected setup requires them. Never use a deployment as a permissions test.
+
+No AWS resources, permissions, subscriptions or application files changed. No billable workload, build, paid cost query or live deployment was started. This entry records CLI readiness for reads only.
+
+### M0 — CLI session cleanup
+
+Ran [AWS CLI logout](https://docs.aws.amazon.com/cli/latest/reference/logout/) for the project profile only (exit 0). A subsequent STS identity check failed locally because the cached login token was absent. The local profile was preserved. This check does not establish browser sign-out or revocation of other sessions. No credentials or MFA enrollment data are stored here.
+
+The owner completed MFA enrollment. The AWS console independently showed the successful assignment message and one registered device.
+
+### M0 — Limited development identity
+
+The IAM console confirmed one dedicated IAM user and one inline policy. The policy allows [same-device CLI sign-in](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html) for the project account in Ohio and `amplifygen3:ListApps` with `aws:RequestedRegion` restricted to `us-east-2`. It grants no deployment, IAM administration, billing or plan changes. No long-lived API keys were created. The permission to list apps covers the region, not an individual app. The [IAM service](https://aws.amazon.com/iam/faqs/) has no additional service charge.
+
+### M0 — Development CLI identity check (2026-12-17)
+
+The first browser authorization returned a principal other than the expected IAM user. The STS identity check stopped the test before any Amplify query. Scoped CLI logout succeeded (exit 0). A second STS check confirmed that the cached token was absent. A CLI profile name alone does not establish the caller's identity.
+
+After the owner confirmed signing in with the dedicated IAM user and MFA, AWS CLI 2.44.2 completed a new browser login (exit 0). STS matched both the expected IAM user ARN and project account before the read checks. The configured region was Ohio. MFA use was reported by the owner, not inferred from STS.
+
+| Read-only check | Expected | Observed |
+|---|---|---|
+| STS GetCallerIdentity | Dedicated IAM user in project account | Matched |
+| Amplify Gen 3 ListApps in us-east-2 | Allow | Exit 0, zero apps |
+| Amplify Gen 3 ListApps in us-east-1 | Deny | Exit 250, not authorized for ListApps |
+| Amplify Gen 3 GetApp in us-east-2 | Deny | Exit 250, not authorized for GetApp |
+
+Both denials explicitly cited missing identity-based authorization for the requested action. These checks confirm the tested regional and action limits only. No writes, provisioning, deployment, paid queries, or subscription changes were attempted. The successful local sign-in used temporary credentials. No secrets or account identifiers are included.
+
+## 2026-12-17 — M1 local Signal Ridge build
+
+The owner authorized local development of a non-clinical fixture during reviewer recruitment. The installed AWS Core 1.4.0 Amplify skill and its [setup reference](https://github.com/aws/agent-toolkit-for-aws/blob/bb3910f9aa7812dd508ac84823e1416a346c6482/plugins/aws-core/skills/aws-amplify/references/getting-started.md) guided the Next.js adapter decision before scaffolding. Selected Next.js 16.5.3, kept the package build command as `next build` and left the Gen 3 adapter out of application dependencies and Next configuration. AWS initialization, packaging and deployment were outside scope. Associate the build with a commit after owner authorization.
+
+| Local verification | Observed |
+|---|---|
+| TypeScript, ESLint, production build | Passed with Node 24.24.0 and npm 11.21.3 |
+| Node tests via tsx | 10 passed, including canonical replay, time limits, scoring, invalid inputs and session recovery |
+| Playwright on installed Chrome | 6 passed against the local production server. Guest path at 360, 768 and 1366 px, reduced motion, dialog focus, synthesized visibility change, pause, refresh, blocked storage, invalid checkpoint, timeout, debrief and retry |
+| Local timing observations | At those three widths respectively, 90/61/64 ms from Start click automation to enabled scanner and 44/33/158 ms for scan click through receipt assertion. One run per width, including Playwright overhead and excluding page load. |
+| Production dependency audit | npm reported zero known vulnerabilities at check time |
+
+First browser pass caught missing keyboard focus restoration and ambiguous alert selectors. Fixed and reran the suite. Separate visual inspection covered landing, simulation and debrief. A loopback guest run showed no external page requests. No cloud calls or services were required for the simulation. No live AI, clinical evidence, user pilot, physical-device performance claim, screen reader certification or public preview is implied.

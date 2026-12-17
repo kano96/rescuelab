@@ -2,17 +2,17 @@
 
 **Train today. Save lives tomorrow.**
 
-RescueLab is a browser-based emergency medicine training simulator. Learners assess a fictional patient, monitor changing vital signs, choose interventions, and review an evidence-linked debrief of their decisions in a safe educational environment.
+RescueLab is a browser-based training simulator in development for emergency medicine learners. The first local exercise, **Signal Ridge**, uses a fictional radio relay to test decision-making, feedback and replay without medical content.
 
 Target submission: **AWS Amplify Your Ideas — #social-good — January 15, 2027.**
 
-> Status: documentation-only starter, version 0.1 (2026-12-16). No application, clinical models, AWS resources, account configuration, or deployment have been created. All clinical content requires qualified review before publication.
+> **Local M1 · 2026-12-17.** One synthetic English guest scenario. No clinical approval, cloud deployment, account requirement or live AI. See [owner decisions](docs/M0.md) and [test evidence](docs/evidence/LOG.md).
 
 ## The opportunity
 
 Students in resource-constrained emergency medical programs may have limited opportunities to repeat high-fidelity simulations. RescueLab aims to make repeatable practice accessible through a web browser, without expensive physical simulation equipment. It complements, rather than replaces, instructor-led training.
 
-The differentiator is a visible, reproducible patient-state simulator coupled to a constrained conversational AI patient and an evidence-based educational debrief. The AI does not authoritatively determine patient physiology or grades.
+The planned clinical experience combines a reproducible patient-state simulator, a constrained interview and an evidence-linked debrief. Only the engine may determine physiology or grades.
 
 ## Documentation map
 
@@ -34,27 +34,38 @@ The differentiator is a visible, reproducible patient-state simulator coupled to
 - **PROPOSED:** initial design choice; review and revise with project owner.
 - **OPEN:** unresolved question or prerequisite; do not treat as completed.
 
-## Intended technology
+## Run locally
 
-Confirmed: Next.js, TypeScript, AWS Amplify, deterministic simulation separate from AI, clinical review, cost controls.
-Proposed: Amplify Gen 3 Basic, App Router, Tailwind CSS, shadcn/ui, Zustand, Vitest, Playwright, and an optional Amazon Bedrock server-side integration. See architecture for rationale and alternatives.
+Use Node.js 24.24.0 and npm 11.21.3. After installing dependencies from the lockfile, start the local development server.
 
-## Start here (documentation phase)
+```sh
+npm ci
+npm run dev
+```
 
-1. Create an empty GitHub repository named `rescuelab` (the owner chooses visibility and license).
-2. Extract this archive at the repository root; ensure AGENTS.md and README.md sit at the root.
-3. Commit the documentation as the baseline, e.g. `docs: establish RescueLab product and architecture baseline`.
-4. Open the repository in Codex and instruct it to read AGENTS.md and every document in docs/.
-5. Confirm contest eligibility and official terms; install the AWS Agent Toolkit and Amplify skill using current official instructions; capture sanitized evidence.
-6. Approve the MVP cut line, design direction, clinical reviewer and cloud budget. Only then approve scaffolding and the first vertical slice.
+Open [localhost](http://127.0.0.1:3000). Choose **Explore scenarios → View briefing → Start simulation**. Use the scanner, ask the operator for information and restore the radio link. The clock pauses when the page is hidden. A refresh restores a compatible attempt paused, or returns to its completed debrief. To reset, pause and discard or return home from the debrief. If storage is unavailable, play continues in memory.
 
-Suggested initial Codex prompt:
+No environment variables, AWS credentials, database or provider setup are needed for this exercise. Fonts and the vector scene are bundled locally. The browser can inspect the synthetic rules and scoring. Keep clinical drafts and private review materials outside the public repository.
 
-> Read AGENTS.md and all docs. Do not implement or deploy yet. Report contradictions, technical risks, clinical and cost gates, and the exact smallest vertical slice you recommend. Propose a step-by-step implementation plan using the new AWS Amplify Gen 3 Basic plan. Wait for my approval before changing code or creating cloud resources.
+## Verification
 
-## Future local setup
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run test:e2e
+npm start
+```
 
-After approval, record the pinned runtime and package manager versions, installation command, environment variable names (never values), local database steps, development/test/build commands, deployment procedure, and reset procedure here. Do not claim these commands work until tested. No code exists in this starter.
+The browser suite launches the production build on loopback port 3196 and uses installed Chrome. Set `PW_CHANNEL=msedge` to select Edge. Stop any development server before testing a production build. The production server defaults to loopback port 3000. No publishing or AWS setup is part of these scripts.
+
+## Implementation
+
+- [Scenario](src/scenarios/ridge.ts) and [pure engine](src/engine/engine.ts) define the versioned drill, action receipts, replay and rubric.
+- [Workspace](src/features/Workspace.tsx) renders the scene, scripted interview, controls, timeline and debrief.
+- [Clock](src/lib/clock.ts) and [checkpoint storage](src/lib/session.ts) isolate browser concerns.
+- [Roadmap](docs/ROADMAP.md) tracks the clinical review and separate deployment gates. Eligible promotional credits may be used with authorization. Out-of-pocket budget is USD 0.
 
 ## Educational use only
 
@@ -62,5 +73,4 @@ Use fictional scenarios and synthetic learner data during development and judgin
 
 ## Ownership and license
 
-Project owner: Kevin Torres (proposed repository owner; confirm account/organization).
-License: OPEN. Select before public submission and verify rights to all assets and dependencies.
+[RescueLab](https://github.com/kano96/rescuelab) is licensed under [MIT](LICENSE). Original vector artwork is defined in [Ridge.tsx](src/components/Ridge.tsx). [Manrope](https://github.com/googlefonts/manrope) and [IBM Plex Sans](https://github.com/IBM/plex) are bundled via Fontsource under the SIL Open Font License. [Lucide](https://lucide.dev/license) icons retain their upstream terms. See [third-party notices](public/THIRD-PARTY-NOTICES.txt).

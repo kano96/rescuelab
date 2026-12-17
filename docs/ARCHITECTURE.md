@@ -8,14 +8,14 @@ Version 0.1 | Proposed design | 2026-12-16
 |---|---|---|
 | A01 | CONFIRMED | Next.js, TypeScript and AWS Amplify deployment on free tier |
 | A02 | CONFIRMED | Deterministic engine isolated from AI, professional scenario review |
-| A03 | PROPOSED | Target **new Amplify Gen 3 Basic**, as referenced by contest; validate installed CLI/skill and account before provisioning |
+| A03 | CONFIRMED | Target Amplify Gen 3 Basic on the dedicated AWS Free Plan account. [Read-only checks](evidence/LOG.md) passed in Ohio. Deployment remains untested. |
 | A04 | PROPOSED | Next.js App Router; engine runs locally in browser for guest responsiveness and on server for verified persisted attempts |
 | A05 | PROPOSED | Amplify managed PostgreSQL/auth (Better Auth/PostgREST); use only needed features |
 | A06 | PROPOSED | Server-only Amazon Bedrock integration, feature-flagged; no mandatory live AI for guest completion |
-| A07 | PROPOSED | Tailwind, shadcn/ui, Zustand, SVG/accessible charting, Vitest, Playwright |
-| A08 | OPEN | Region, exact framework/runtime/package versions, model, authentication config, license, approved AI budget |
+| A07 | CONFIRMED | M1 uses Next.js App Router, strict TypeScript, React, CSS, SVG, Lucide, local fonts, Node tests via tsx and Playwright. The browser owns a local practice session. |
+| A08 | OPEN | Deployment region, clinical visibility requirements, model, auth settings and provider allocation within the USD 0 cash constraint |
 
-The earlier concept used Cognito, DynamoDB, custom Lambda and S3. The new Gen 3 product integrates hosting, PostgreSQL and authentication, so these extra services are alternatives rather than defaults. A03–A06 require an integration spike; do not silently switch to older Amplify generations or paid plans.
+The earlier concept used Cognito, DynamoDB, custom Lambda and S3. Keep additional services optional. Validate Gen 3 deployment and proposed A04–A06 integrations separately. Do not switch generations or upgrade plans without approval.
 
 ## Context and component diagram
 
@@ -48,7 +48,9 @@ Auth creates a session; server resolves owner identity, never trusts request use
 ### AI call
 Send narrow allowlisted context with scenario facts, simulated state summary and bounded learner message/event references. Server resolves case version, rate limit and spending allowance; adapter validates provider output, rejects unsupported claims and falls back. No AI write access to patient state, events or grade.
 
-## Proposed repository layout (future; not included)
+## Future repository layout
+
+The [README](../README.md) links to the implemented M1 modules. M1 uses a single route with local views. The following structure includes proposed later features.
 
 ```text
 AGENTS.md
@@ -77,7 +79,7 @@ Validate at ingress using schemas. Version scenario, action catalog, events and 
 
 ## Deployment and operations
 
-- Install AWS skill according to the current [Agent Toolkit quick start](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/quick-start.html) before implementation. Capture actual usage.
+- Installation and planning use are [recorded](evidence/LOG.md). Apply the installed Amplify skill to the first authorized application task and preserve redacted build evidence.
 - Follow official [Gen 3 Next.js tutorial](https://docs.aws.amazon.com/amplify/latest/userguide/getting-started-next.html); verify CLI/runtime and configured account, use preview then production; connect GitHub under owner authorization.
 - Use Basic plan; verify allowances in the console and use the generated HTTPS domain. Keep local development and automated tests primarily local to conserve build quota.
 - Separate preview/production data and secrets. Least privilege, no long-lived credentials in repository; review all IAM permissions before approval. Never put AWS keys in browser or client bundle.
@@ -88,7 +90,7 @@ Validate at ingress using schemas. Version scenario, action catalog, events and 
 
 As of 2026-12-16, official Gen 3 pricing lists Basic at USD 0/month within allowances. Its compute/build, data transfer, CDN, database and backend limits are account/plan dependent; verify before deployment. Connected Bedrock, storage and CloudWatch can be separately billed. Basic does not guarantee uninterrupted usage after allowance exhaustion.
 
-Owner must approve a monthly incremental AWS budget before enabling Bedrock or other separately metered resources. Default incremental paid budget = USD 0; template mode until approval. Proposed controls:
+The owner permits eligible promotional credits and authorizes USD 0 out of pocket. Check account status, remaining time, balances and service coverage before provisioning. Stop on uncertain coverage or upgrade prompts. Keep live providers disabled until separately authorized. Proposed controls follow.
 - Set AWS Budgets notifications and monitor actual/forecast expenses; alerts alone are not hard caps.
 - Use server-side per-session and global daily limits, request length, output token ceiling, maximum concurrency, timeouts and bounded retries. Atomic counters or equivalent shared store in server deployments; fail closed on counter errors. No unlimited anonymous model access.
 - Estimate model spend: calls × (average input tokens × input price per token + average output tokens × output price per token); include retries and any fixed/other service costs. Use current model/region rates, not guesses. Document quota and maximum authorized calls.

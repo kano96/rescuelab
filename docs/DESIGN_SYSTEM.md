@@ -1,6 +1,6 @@
 # Design System — RescueLab
 
-Version 0.1 | PROPOSED, pending visual approval.
+Version 0.2 | English, light entry pages and dark simulation workspace approved for M1. Specific tokens remain adjustable. The local experience uses Manrope headings, IBM Plex Sans body text and an original illustrated radio relay in place of a clinical scene.
 
 ## Product feel
 

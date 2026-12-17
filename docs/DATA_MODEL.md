@@ -2,7 +2,7 @@
 
 Version 0.1 | PROPOSED logical model; no database or migrations exist.
 
-The core content is versioned and bundled for guest play. If signed-in persistence is approved, use Amplify Gen 3 managed PostgreSQL, with schema/access verified against actual backend tooling. Prefer append-only history and minimal data. IDs are UUIDs or stable slugs as indicated; timestamps UTC; simulated elapsed time integer milliseconds; engine numbers have explicit units and fixed normalization.
+The core content is versioned and bundled for guest play, subject to the [guest visibility decision](M0.md). Keep clinical drafts, signatures, private approvals and reviewer contact details outside the public repository and client bundles. If signed-in persistence is approved, use Amplify Gen 3 managed PostgreSQL, with schema/access verified against actual backend tooling. Prefer append-only history and minimal data. IDs are UUIDs or stable slugs as indicated; timestamps UTC; simulated elapsed time integer milliseconds; engine numbers have explicit units and fixed normalization.
 
 ## Entities
 

@@ -43,8 +43,8 @@ Priority: P0 = judging-critical; P1 = if baseline is stable; P2 = post-hackathon
 | FR-07 | P0 | Patient conversation | In-character responses only from scenario-approved facts, fallback if AI unavailable; no treatment advice |
 | FR-08 | P0 | Debrief | Shows rubric, cited event timeline, missed steps and source links; no fabricated grading |
 | FR-09 | P0 | Retry / recovery | Restart resets state; pause freezes simulation time; errors do not lose completed actions |
-| FR-10 | P0 | Student sign-in and dashboard | If approved backend is available, create/sign in/out and access own attempt summaries; guest path remains public |
-| FR-11 | P1 | Persistent attempt history | Owner-only read; retry links point to immutable scenario version |
+| FR-10 | P0 | Student sign-in and dashboard after M1 | Create/sign in/out and access own minimal attempt summaries. Guest path remains public. Deferral requires owner approval. |
+| FR-11 | P1 | Detailed attempt history | Owner-only event history and replay links to immutable versions |
 | FR-12 | P1 | Instructor view | Authorized instructor can view consented synthetic/class attempts only; no unrestricted user access |
 | FR-13 | P1 | Scenario authoring | Draft validation, review and publish gates; never directly publish generated clinical content |
 | FR-14 | P2 | Achievements, multiplayer, 3D, institutional LMS | Explicitly out of judging baseline |
@@ -80,4 +80,4 @@ Release requires clinical reviewer approval for each public version, guest smoke
 
 ## 8. Open decisions
 
-Confirm eligibility/team rules; reviewer availability; initial scenario and source policy; English vs bilingual; authentication provider setup; cost cap; public repo/license; retention; validation recruitment; whether real-time Bedrock is feasible.
+See [M0 owner decisions](M0.md) for eligibility, review, rights, design and guest visibility. Before persistence, confirm authentication configuration, retention and deletion. Recruit consenting pilot participants and assess optional live AI separately. The approved cash limit is USD 0.
