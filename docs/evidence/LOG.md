@@ -230,7 +230,7 @@ The [monitor engine](../../src/engine/ambulance.ts) records equipment state only
 
 ## 2026-12-18 — M2B local technical preparation
 
-The owner approved four local tasks after 000e17f. This entry describes the subsequent working tree. No clinical case was created or approved.
+The owner approved four local tasks after 000e17f. The technical preparation was committed in [e27f703](https://github.com/kano96/rescuelab/commit/e27f703c52733e6ba76eae26cda4510f91dc4899) and verified on GitHub main. No clinical case was created or approved in that commit.
 
 | Check | Result |
 |---|---|
@@ -240,3 +240,7 @@ The owner approved four local tasks after 000e17f. This entry describes the subs
 | [Private handoff rehearsal](../../src/scenarios/review.ts) | Abstract switch tests rejected legacy approvals, edits to case or trace bytes, changed engine, model, rubric or trace versions, and withdrawal. The synthetic report and sentinels were ignored by Git. After building, npm run review:assets found no known markers in 55 browser assets and prerendered files. This scan covers specific markers only. |
 
 22 unit tests and 13 Chrome tests passed. ESLint, TypeScript and production build passed. No new dependencies, AWS calls, deployments or external publication. T08 remains open. A qualified reviewer must agree on scope, sources and independent expected paths before clinical integration.
+
+## 2026-12-18 — Private interview preparation
+
+The owner requested exploratory work before reviewer recruitment is complete. An unreviewed question workshop was kept outside the repository and application. An offline Chrome check at 360 px confirmed six selectable topics, reset and horizontal fit. This checks interface behavior only. No patient findings, clinical rules, interventions or scoring were added. T08 and public release remain pending clinical review.
