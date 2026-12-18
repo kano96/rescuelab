@@ -55,6 +55,8 @@ Choose **Simulate signal loss** during a test, then **Reconnect** and restart th
 
 ## Verification
 
+For the offline M2B rehearsal, run `npm run review:demo` and open `.local-review/radio-report.json`. After a production build, run `npm run review:assets`. See the [worksheet](docs/CLINICAL_REVIEW_TEMPLATE.md#rehearse-with-abstract-data) for the limits of these checks. Keep private materials outside the repository.
+
 ```sh
 npm run typecheck
 npm run lint

@@ -1,5 +1,6 @@
 // Offline review only. Approval records must come from a trusted private register.
 import { createHash } from "node:crypto";
+import { isVersion, parseTraces } from "./traces";
 type Row = Record<string, string>;
 function row(input: unknown, keys: string[]): Row {
   if (
@@ -45,8 +46,7 @@ export function inspectCase(json: string) {
     Object.keys(c).length !== 10 ||
     typeof c.id !== "string" ||
     !c.id.trim() ||
-    typeof c.version !== "string" ||
-    !/^\d+\.\d+\.\d+$/.test(c.version)
+    !isVersion(c.version)
   )
     throw Error("Unsupported case");
   const source = table(c.sources, ["edition", "section"]);
@@ -76,9 +76,47 @@ export function inspectCase(json: string) {
     sha256: createHash("sha256").update(json).digest("hex"),
   };
 }
-export function eligibleForReviewExport(json: string, privateRecord: unknown) {
+export type ReviewBundle = Readonly<{
+  content: string;
+  traces: string;
+  engine: string;
+  model: string;
+  rubric: string;
+}>;
+const hash = (input: string) =>
+  createHash("sha256").update(input).digest("hex");
+// Computing a manifest never grants approval. The trusted register is supplied separately.
+export function reviewManifest(bundle: ReviewBundle) {
+  const { content, traces, engine, model, rubric } = bundle;
+  if (
+    typeof content !== "string" ||
+    typeof traces !== "string" ||
+    ![engine, model, rubric].every(isVersion)
+  )
+    throw Error("Invalid review bundle");
+  const inspected = inspectCase(content);
+  const c = JSON.parse(content) as { actions: Row[]; criteria: Row[] };
+  const trace = parseTraces(traces, {
+    ...inspected,
+    actions: c.actions.map((a) => a.id),
+    criteria: c.criteria.map((c) => c.id),
+  });
+  const manifest = {
+    ...inspected,
+    engine,
+    model,
+    rubric,
+    traceVersion: trace.version,
+    traceHash: hash(traces),
+  };
+  return { ...manifest, bundleHash: hash(JSON.stringify(manifest)) };
+}
+export function eligibleForReviewExport(
+  bundle: ReviewBundle,
+  privateRecord: unknown,
+) {
   try {
-    const expected = inspectCase(json);
+    const expected = reviewManifest(bundle);
     const approval = row(privateRecord, [
       ...Object.keys(expected),
       "status",
@@ -96,19 +134,19 @@ export function eligibleForReviewExport(json: string, privateRecord: unknown) {
 // Offline only. The caller supplies one current decision per ID from a
 // separate trusted register. Never return the register or reviewer metadata.
 export function selectPracticeCases(
-  candidates: readonly string[],
+  candidates: readonly ReviewBundle[],
   currentDecisions: ReadonlyMap<string, unknown>,
 ): string[] {
   const selected = new Set<string>();
-  for (const json of candidates) {
+  for (const bundle of candidates) {
     let id: string;
     try {
-      id = inspectCase(json).id;
+      id = inspectCase(bundle.content).id;
     } catch {
       continue;
     }
-    if (eligibleForReviewExport(json, currentDecisions.get(id)))
-      selected.add(json);
+    if (eligibleForReviewExport(bundle, currentDecisions.get(id)))
+      selected.add(bundle.content);
   }
   return [...selected];
 }

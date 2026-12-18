@@ -50,6 +50,19 @@ The [guest journey at 01e3c36](https://github.com/kano96/rescuelab/commit/01e3c3
 3. [Radio rehearsal](../tests/review.test.ts) covers baseline, adverse and alternative paths, including the first differing step. A future clinical model needs independent reviewer expectations.
 4. [Accessibility checks](../tests/accessibility.spec.ts) cover keyboard focus, narrow layouts, CSS zoom and sampled contrast in both themes. The [review worksheet](CLINICAL_REVIEW_TEMPLATE.md) is ready for private use.
 
+### M2B local preparation (completed with abstract fixtures)
+
+The owner authorized these four technical checks. See the [rehearsal instructions](CLINICAL_REVIEW_TEMPLATE.md#rehearse-with-abstract-data) and [local results](evidence/LOG.md). Keep private review material outside the repository and browser. No cloud services are needed.
+
+| Order | Local task | Acceptance check |
+|---|---|---|
+| 1 | Define a versioned, machine-readable sequence of actions and expected events alongside schema 1. Include the time unit, event order, visible information, terminal reason and criterion references. | Rehearse with a switch or radio. Reject ambiguous units, invalid order and unknown references. Preserve existing replays. The current clock counts seconds. The [engine proposal](SIMULATION_ENGINE.md) discusses milliseconds. Do not silently convert or choose clinical timing. |
+| 2 | Reuse the first-difference check with fixture data separate from the engine. Produce a local comparison report for the reviewer. | Run baseline, adverse and alternative paths. Identify the first unexpected step, missing disclosure or wrong evidence reference. Expected results must be supplied independently of the implementation. |
+| 3 | Separate equipment status from the availability of approved observations in the display contract. | Test disconnected, testing, lost signal and completed states. With no authorized observation, every state keeps the reading unavailable. A completed equipment test never supplies a patient value. |
+| 4 | Rehearse a private review handoff with the [blank worksheet](CLINICAL_REVIEW_TEMPLATE.md). Bind the content hash to engine, model, rubric and trace versions in a proposed review record. | With abstract inputs, show that changing any reviewed component invalidates the prior decision. Check that drafts, reviewer identities and private records stay outside browser assets. |
+
+Stop before defining clinical behavior. The next meeting should establish reviewer qualifications, intended learners, jurisdiction, available references and one agreed case. No clinical content, real patient data or publication is authorized by this plan.
+
 ### M2B — Clinical integration (T08)
 
 Begin clinical work after reviewer confirmation and agreement on the first case. Respiratory distress/asthma remains a candidate. For each path, obtain the starting observations, permitted actions, timing, expected changes, terminal reason, accepted alternatives and scoring evidence. Link every clinical claim to an edition and section. Run the baseline, adverse and alternative traces and compare with reviewer expectations. Record approval of the exact version and content hash privately, including review date, limitations and consent for any public attribution. Changes to clinical logic require renewed approval.

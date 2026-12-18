@@ -13,6 +13,7 @@ import {
   Wind,
 } from "lucide-react";
 import { channels, testSeconds, type Orientation } from "../engine/ambulance";
+import { projectDemoChannel } from "./monitorDisplay";
 const icons = [HeartPulse, Droplets, Wind, Gauge, Thermometer];
 const labels = {
   offline: "Disconnected",
@@ -40,6 +41,7 @@ export function DemoMonitor({ state, send }: Props) {
         Patient monitor <span>Equipment demo</span>
       </h2>
       {channels.map(([id, label, unit], i) => {
+        const { equipment, observation } = projectDemoChannel(state, id);
         const Icon = icons[i];
         const active = selected === id;
         const locked = !live || testing || (active && seen.includes(id));
@@ -56,10 +58,10 @@ export function DemoMonitor({ state, send }: Props) {
             <span>
               {label}
               <small id={id + "-reading"}>
-                {labels[sensors[id]]} · Not measured
+                {labels[equipment]} · {observation.label}
               </small>
             </span>
-            <strong>—</strong>
+            <strong>{observation.display}</strong>
             <small id={id + "-unit"}>{unit}</small>
             {active ? (
               <ChevronRight size={18} />

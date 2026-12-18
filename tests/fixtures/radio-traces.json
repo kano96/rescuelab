@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "id": "signal-ridge",
+  "caseVersion": "1.0.0",
+  "version": "1.0.0",
+  "timeUnit": "seconds",
+  "paths": {
+    "baseline": {
+      "steps": [
+        {
+          "seq": 1,
+          "action": "start",
+          "time": 0,
+          "visible": null,
+          "message": "Session started."
+        },
+        {
+          "seq": 2,
+          "action": "scan",
+          "time": 0,
+          "visible": 56,
+          "message": "Relay scanned. Receiver is offline."
+        },
+        {
+          "seq": 3,
+          "action": "channel",
+          "time": 0,
+          "visible": 56,
+          "message": "Base is transmitting on Amber. Can you match the relay to that channel?"
+        },
+        {
+          "seq": 4,
+          "action": "amber",
+          "time": 0,
+          "visible": 56,
+          "message": "Amber selected. Signal rising."
+        },
+        {
+          "seq": 5,
+          "action": "tick",
+          "seconds": 2,
+          "time": 2,
+          "visible": 80,
+          "message": "Clock advanced."
+        },
+        {
+          "seq": 6,
+          "action": "verify",
+          "time": 2,
+          "visible": 80,
+          "message": "Test ping received. Link verified."
+        }
+      ],
+      "terminal": "verified",
+      "score": 100,
+      "evidence": {
+        "scan": 2,
+        "channel": 3,
+        "amber": 4,
+        "verify": 6
+      }
+    },
+    "adverse": {
+      "steps": [
+        {
+          "seq": 1,
+          "action": "start",
+          "time": 0,
+          "visible": null,
+          "message": "Session started."
+        },
+        {
+          "seq": 2,
+          "action": "scan",
+          "time": 0,
+          "visible": 56,
+          "message": "Relay scanned. Receiver is offline."
+        },
+        {
+          "seq": 3,
+          "action": "blue",
+          "time": 0,
+          "visible": 56,
+          "message": "Blue selected. Signal falling."
+        },
+        {
+          "seq": 4,
+          "action": "tick",
+          "seconds": 180,
+          "time": 180,
+          "visible": 10,
+          "message": "Time expired."
+        }
+      ],
+      "terminal": "timeout",
+      "score": 25,
+      "evidence": {
+        "scan": 2,
+        "channel": null,
+        "amber": null,
+        "verify": null
+      }
+    },
+    "alternative": {
+      "steps": [
+        {
+          "seq": 1,
+          "action": "start",
+          "time": 0,
+          "visible": null,
+          "message": "Session started."
+        },
+        {
+          "seq": 2,
+          "action": "channel",
+          "time": 0,
+          "visible": null,
+          "message": "Base is transmitting on Amber. Can you match the relay to that channel?"
+        },
+        {
+          "seq": 3,
+          "action": "scan",
+          "time": 0,
+          "visible": 56,
+          "message": "Relay scanned. Receiver is offline."
+        },
+        {
+          "seq": 4,
+          "action": "amber",
+          "time": 0,
+          "visible": 56,
+          "message": "Amber selected. Signal rising."
+        },
+        {
+          "seq": 5,
+          "action": "tick",
+          "seconds": 1,
+          "time": 1,
+          "visible": 68,
+          "message": "Clock advanced."
+        },
+        {
+          "seq": 6,
+          "action": "tick",
+          "seconds": 1,
+          "time": 2,
+          "visible": 80,
+          "message": "Clock advanced."
+        },
+        {
+          "seq": 7,
+          "action": "verify",
+          "time": 2,
+          "visible": 80,
+          "message": "Test ping received. Link verified."
+        }
+      ],
+      "terminal": "verified",
+      "score": 100,
+      "evidence": {
+        "scan": 3,
+        "channel": 2,
+        "amber": 4,
+        "verify": 7
+      }
+    }
+  }
+}

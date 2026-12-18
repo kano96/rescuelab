@@ -2,15 +2,42 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ambulance as a } from "../src/engine/ambulance";
 import { channels, testSeconds } from "../src/engine/ambulance";
+import { projectDemoChannel } from "../src/features/monitorDisplay";
 
 import { radio, evaluate } from "../src/engine/radio";
 import { checkpoint } from "../src/lib/session";
 import {
   inspectCase,
+  reviewManifest,
   eligibleForReviewExport,
   selectPracticeCases,
 } from "../src/scenarios/review";
 
+test("All channels keep equipment and observation availability independent", () => {
+  for (const [id] of channels) {
+    for (const equipment of [
+      "offline",
+      "connected",
+      "testing",
+      "lost",
+      "complete",
+    ] as const) {
+      const input = {
+        sensors: { ...a.initial().sensors, [id]: equipment },
+        observation: { availability: "available", display: "injected" },
+      };
+      assert.deepEqual(projectDemoChannel(input, id), {
+        equipment,
+        observation: {
+          availability: "unavailable",
+          value: null,
+          display: "—",
+          label: "Not measured",
+        },
+      });
+    }
+  }
+});
 test("Equipment demo keeps five virtual connections independent and replays tests without readings", () => {
   let s = a.initial();
   function run(action: string, seconds?: number) {
@@ -154,24 +181,79 @@ const sample = {
     terminal: "end",
   })),
 };
+
+function pack(id: string) {
+  const path = {
+    steps: [
+      { seq: 1, action: "start", time: 0, visible: null, message: "start" },
+      { seq: 2, action: "a", time: 0, visible: "on", message: "switch on" },
+      { seq: 3, action: "end", time: 0, visible: "on", message: "end" },
+    ],
+    terminal: "end",
+    score: 100,
+    evidence: { c: 2 },
+  };
+  return {
+    content: JSON.stringify({ ...sample, id }),
+    traces: JSON.stringify({
+      id,
+      caseVersion: sample.version,
+      version: "1.0.0",
+      schema: 1,
+      timeUnit: "seconds",
+      paths: { baseline: path, adverse: path, alternative: path },
+    }),
+    engine: "1.0.0",
+    model: "1.0.0",
+    rubric: "1.0.0",
+  };
+}
 test("Only a matching private approval passes the offline structural gate", () => {
-  const json = JSON.stringify(sample);
+  const bundle = pack("fixture");
   const record = {
-    ...inspectCase(json),
+    ...reviewManifest(bundle),
     status: "approved",
     reviewRef: "test-only",
   };
-  assert.ok(eligibleForReviewExport(json, record));
+  assert.ok(eligibleForReviewExport(bundle, record));
+  assert.ok(
+    !eligibleForReviewExport(bundle, {
+      ...inspectCase(bundle.content),
+      status: "approved",
+      reviewRef: "legacy",
+    }),
+  );
   for (const change of [
     { status: "draft" },
     { status: "withdrawn" },
     { scope: "partial" },
     { version: "2.0.0" },
     { reviewRef: "" },
+    { bundleHash: "invalid" },
   ])
-    assert.ok(!eligibleForReviewExport(json, { ...record, ...change }));
-  assert.ok(!eligibleForReviewExport(json.replace("toggle", "switch"), record));
-  assert.ok(!eligibleForReviewExport(json, null));
+    assert.ok(!eligibleForReviewExport(bundle, { ...record, ...change }));
+  for (const change of [
+    { engine: "2.0.0" },
+    { model: "2.0.0" },
+    { rubric: "2.0.0" },
+    { content: bundle.content.replace("toggle", "changed") },
+    { traces: bundle.traces.replace("switch on", "changed") },
+    { traces: bundle.traces.replace('"version":"1.0.0"', '"version":"1.0.1"') },
+  ]) {
+    const updated = { ...bundle, ...change };
+    assert.notEqual(reviewManifest(updated).bundleHash, record.bundleHash);
+    assert.deepEqual(
+      selectPracticeCases([updated], new Map([["fixture", record]])),
+      [],
+    );
+  }
+  assert.ok(
+    !eligibleForReviewExport(
+      { ...bundle, traces: pack("other").traces },
+      record,
+    ),
+  );
+  assert.ok(!eligibleForReviewExport(bundle, null));
   for (const change of [
     { schema: 2 },
     { traces: sample.traces.slice(1) },
@@ -182,10 +264,10 @@ test("Only a matching private approval passes the offline structural gate", () =
 });
 
 test("Offline selection returns only exact current cases and no private metadata", () => {
-  const make = (id: string) => JSON.stringify({ ...sample, id });
+  const make = pack;
   const decisions = new Map<string, unknown>();
   const candidates = [
-    "bad JSON",
+    { ...pack("broken"), content: "bad JSON" },
     make("missing"),
     make("fixture"),
     make("fixture"),
@@ -200,23 +282,30 @@ test("Offline selection returns only exact current cases and no private metadata
   ]) {
     const json = make(id);
     const decision = {
-      ...inspectCase(json),
+      ...reviewManifest(json),
       status: "approved",
       reviewRef: "private-test-only",
     };
     decisions.set(id, decision);
     if (id === "draft" || id === "withdrawn") decision.status = id;
     if (id === "wrong-scope") decision.scope = "partial";
-    if (id === "stale") candidates.push(json.replace("1.0.0", "1.0.1"));
+    if (id === "stale")
+      candidates.push({
+        ...json,
+        content: json.content.replace("1.0.0", "1.0.1"),
+      });
     else if (id === "altered")
-      candidates.push(json.replace("toggle", "changed"));
+      candidates.push({
+        ...json,
+        content: json.content.replace("toggle", "changed"),
+      });
     else candidates.push(json);
   }
   assert.deepEqual(selectPracticeCases(candidates, decisions), [
-    make("fixture"),
+    make("fixture").content,
   ]);
   decisions.set("fixture", {
-    ...inspectCase(make("fixture")),
+    ...reviewManifest(make("fixture")),
     reviewRef: "private-test-only",
     status: "withdrawn",
   });

@@ -188,6 +188,7 @@ export function createEngine<
     );
   }
   return {
+    actions: rules.actions,
     initial,
     transition,
     visibleEvents,

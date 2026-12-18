@@ -216,8 +216,27 @@ M2A technical preparation is complete locally. The synthetic selector has no pub
 
 ## 2026-12-18 — Local equipment demonstration
 
+Recorded in [000e17f — interactive monitor demo](https://github.com/kano96/rescuelab/commit/000e17f5c339fdacc1be7effaf0e986492cccfb5). The push was verified against GitHub main. At the subsequent M2B readiness review, HEAD and the local origin/main reference still matched this commit. All 19 unit tests passed again. The Chrome, lint, type and build results below come from the implementation run.
+
 The owner authorized a technical sensor demonstration while awaiting clinical review. Orientation 1.1.0 uses a separate browser checkpoint. Five independent virtual connections share one active test. The same synthetic geometric animation is used across channels. The four-second timer counts active practice time only. No patient measurements, waveforms, outcomes or scores are generated.
 
 - 19 unit tests passed, including independent sensor states, interrupted tests, rejected inputs, cancellation and replay.
 - 13 Chrome tests passed after limiting the reading count assertion to the monitor to exclude log entries. The equipment tests covered 360 px with reduced motion and 1366 px with animation, signal loss, reconnect, pause, reload, completion, debrief and reset. Reviewed the desktop and mobile layout locally.
 - ESLint, TypeScript and production build passed. No new dependencies, deployment or AWS calls. Clinical integration remains pending.
+
+### M2B readiness review
+
+The [monitor engine](../../src/engine/ambulance.ts) records equipment state only. Test completion supplies no observation. [Schema 1](../../src/scenarios/review.ts) validates references and approval metadata but stores timing, changes and path expectations as text. The [replay tests](../../tests/review.test.ts) exercise the radio engine only. These are the starting points for [local preparation](../ROADMAP.md#m2b-local-preparation-completed-with-abstract-fixtures). T08 remains open with zero approved clinical cases. This review changed documentation only and made no AWS calls or deployments.
+
+## 2026-12-18 — M2B local technical preparation
+
+The owner approved four local tasks after 000e17f. This entry describes the subsequent working tree. No clinical case was created or approved.
+
+| Check | Result |
+|---|---|
+| [Versioned trace input](../../tests/fixtures/radio-traces.json) | Standalone expected events with explicit seconds, sequence, visible state, messages, outcomes and criterion references. Tests reject unsupported versions, invalid ordering, ambiguous units and unknown references. Existing M1 replay still passes. |
+| [Offline comparison](../../scripts/radio-review.ts) | npm run review:demo passed baseline, adverse and alternative radio paths. The ignored local JSON report includes the input hash, expected and replayed steps and first difference. Tests cover missing disclosures, rejected actions, missing steps and evidence differences. |
+| [Equipment display](../../src/features/monitorDisplay.ts) | All 25 combinations of five channels and five equipment states returned an unavailable observation even with an extraneous injected display field. No clinical value source is connected. |
+| [Private handoff rehearsal](../../src/scenarios/review.ts) | Abstract switch tests rejected legacy approvals, edits to case or trace bytes, changed engine, model, rubric or trace versions, and withdrawal. The synthetic report and sentinels were ignored by Git. After building, npm run review:assets found no known markers in 55 browser assets and prerendered files. This scan covers specific markers only. |
+
+22 unit tests and 13 Chrome tests passed. ESLint, TypeScript and production build passed. No new dependencies, AWS calls, deployments or external publication. T08 remains open. A qualified reviewer must agree on scope, sources and independent expected paths before clinical integration.

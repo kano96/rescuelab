@@ -12,6 +12,8 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint .",
+    "review:demo": "tsx scripts/rehearse.ts",
+    "review:assets": "tsx scripts/check-review-assets.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/engine.test.ts tests/ambulance.test.ts tests/review.test.ts",
     "test:e2e": "playwright test"
