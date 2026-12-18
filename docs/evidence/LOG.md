@@ -244,3 +244,12 @@ The owner approved four local tasks after 000e17f. The technical preparation was
 ## 2026-12-18 — Private interview preparation
 
 The owner requested exploratory work before reviewer recruitment is complete. An unreviewed question workshop was kept outside the repository and application. An offline Chrome check at 360 px confirmed six selectable topics, reset and horizontal fit. This checks interface behavior only. No patient findings, clinical rules, interventions or scoring were added. T08 and public release remain pending clinical review.
+
+## 2026-12-18 — Local preliminary interview integration
+
+The owner authorized an unvalidated interview in the local ambulance workspace only. The development-only loader requires a same-origin request on the loopback development port. The source JSON stays outside the repository. Git ignores the local path pointer. A separate checkpoint keyed by content hash holds commands without the interview text. Clinical validation is pending. No grading, patient findings or treatment simulation have been added.
+
+- Manually exercised the development workflow with Chrome automation at 360 and 1366 px. Checked six topics, source notes, reload and resume, theme switching, chronological log, reflection and retry.
+- 23 unit tests and 14 production-mode browser tests passed. The production endpoint returned 404 and the selector remained absent. ESLint, TypeScript and local production build passed.
+- Checked 240 public and production output files for the draft title, questions, reflection, context and source URLs. No matches. This targeted check does not replace release review.
+- No commit, push, deployment or AWS calls. T08 remains open.

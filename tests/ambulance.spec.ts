@@ -1,5 +1,25 @@
 import { test, expect } from "@playwright/test";
 
+test("Production keeps local interview drafts unavailable", async ({
+  page,
+  request,
+}) => {
+  const response = await request.post("/api/local-interview", {
+    headers: {
+      origin: "http://127.0.0.1:3189",
+      "x-local-interview": "1",
+      "sec-fetch-site": "same-origin",
+      host: "127.0.0.1:3189",
+    },
+  });
+  expect(response.status()).toBe(404);
+  await page.goto("/ambulance?draft=1", { waitUntil: "networkidle" });
+  await expect(page.locator(".scenarioSwitch, .draftBanner")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Start simulation" }),
+  ).toBeVisible();
+});
+
 for (const width of [360, 1366])
   test("Equipment demo " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });

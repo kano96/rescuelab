@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   Activity,
   Ambulance,
@@ -19,7 +19,15 @@ import {
   Square,
   Sun,
 } from "lucide-react";
-import { ambulance, available, notes, prompts } from "../../engine/ambulance";
+import {
+  ambulance,
+  available,
+  notes,
+  prompts,
+  createOrientation,
+  topicId,
+  type InterviewDraft,
+} from "../../engine/ambulance";
 import { useAttempt } from "../../features/useAttempt";
 import { Dialog } from "../../components/Dialog";
 import Link from "next/link";
@@ -42,9 +50,67 @@ function Scene() {
   );
 }
 export default function Home() {
+  const [local, setLocal] = useState<InterviewDraft | null | undefined>(
+    process.env.NODE_ENV === "development" ? undefined : null,
+  );
+  const [selected, setSelected] = useState(false);
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+    const controller = new AbortController();
+    async function load() {
+      let item: InterviewDraft | null = null;
+      try {
+        const response = await fetch("/api/local-interview", {
+          method: "POST",
+          headers: { "x-local-interview": "1" },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (response.ok) item = await response.json();
+      } catch {
+        /* Keep the standard orientation available offline. */
+      }
+      if (!controller.signal.aborted) {
+        setSelected(
+          new URLSearchParams(window.location.search).get("draft") === "1",
+        );
+        setLocal(item);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, []);
+  if (local === undefined)
+    return (
+      <main className="mbounds" role="status">
+        Loading briefing…
+      </main>
+    );
+  if (selected && !local)
+    return (
+      <main className="mbounds">
+        <h1>Local draft unavailable</h1>
+        <Link href="/ambulance">Return to orientation</Link>
+      </main>
+    );
+  return (
+    <Workspace local={local} draft={selected && local ? local : undefined} />
+  );
+}
+function Workspace({
+  local,
+  draft,
+}: {
+  local: InterviewDraft | null;
+  draft?: InterviewDraft;
+}) {
+  const runtime = useMemo(
+    () => (draft ? createOrientation(draft) : ambulance),
+    [draft],
+  );
   const { state, send, reset, notice, recovered, receipt } = useAttempt(
-    ambulance,
-    "rescuelab:ambulance:1.1",
+    runtime,
+    draft ? "rescuelab:local:" + draft.hash : "rescuelab:ambulance:1.1",
   );
   const { phase, seen } = state;
   const [dark, setDark] = useState(false);
@@ -55,7 +121,7 @@ export default function Home() {
     done = phase === "complete",
     paused = phase === "paused",
     live = phase === "running";
-  const events = ambulance.visibleEvents(state);
+  const events = runtime.visibleEvents(state);
   useEffect(() => {
     document.querySelector("h1")?.focus();
     window.scrollTo(0, 0);
@@ -144,6 +210,31 @@ export default function Home() {
       </div>
       <main className="mbounds">
         {notice && <div role="alert">{notice}</div>}
+        {local && ready && (
+          <div
+            className="scenarioSwitch"
+            role="group"
+            aria-label="Choose scenario"
+          >
+            <a href="/ambulance" aria-current={!draft ? "page" : undefined}>
+              Patient orientation
+            </a>
+            <a
+              href="/ambulance?draft=1"
+              aria-current={draft ? "page" : undefined}
+            >
+              {local.title} · Pending validation
+            </a>
+          </div>
+        )}
+        {draft && (
+          <div className="draftBanner">
+            <b>Local clinical draft · Pending validation · v{draft.version}</b>
+            <br />
+            Source notes only. No patient findings, diagnosis, treatment or
+            scoring. Never use for patient care.
+          </div>
+        )}
         {ready ? (
           <>
             <div className="mhero">
@@ -152,11 +243,18 @@ export default function Home() {
                   <Ambulance /> Prehospital simulation
                 </div>
                 <h1 tabIndex={-1}>
-                  Inside the <em>ambulance</em>
+                  {draft ? (
+                    draft.title
+                  ) : (
+                    <>
+                      Inside the <em>ambulance</em>
+                    </>
+                  )}
                 </h1>
                 <p>
-                  Meet a virtual patient, explore the monitor and record what
-                  you observe during a simulated ambulance ride.
+                  {draft
+                    ? "Choose interview questions in any order. Explore the source notes and consider a follow-up question for each topic."
+                    : "Meet a virtual patient, explore the monitor and record what you observe during a simulated ambulance ride."}
                 </p>
                 <button className="mcta" onClick={() => restart(true)}>
                   Start simulation <ArrowRight size={20} />
@@ -167,7 +265,9 @@ export default function Home() {
               </div>
               <div className="mphoto">
                 <Scene />
-                <span>01 &nbsp; / &nbsp; Patient orientation</span>
+                <span>
+                  {draft ? "02 / " + draft.title : "01 / Patient orientation"}
+                </span>
               </div>
             </div>
             <section className="mguide">
@@ -176,7 +276,9 @@ export default function Home() {
                   [
                     MessageCircle,
                     "Interview",
-                    "Ask about communication preferences.",
+                    draft
+                      ? "Explore six interview topics."
+                      : "Ask about communication preferences.",
                   ],
                   [
                     Activity,
@@ -213,6 +315,16 @@ export default function Home() {
               Review your interactions in chronological order. No clinical
               assessment was made.
             </p>
+            {draft && (
+              <section>
+                <h2>Reflection</h2>
+                <p>{draft.reflection}</p>
+                <p>{draft.context}</p>
+                <a href={draft.reference} target="_blank" rel="noreferrer">
+                  NHLBI · Diagnostic tests ↗
+                </a>
+              </section>
+            )}
             {log}
             <div className="mcontrols">
               <button className="mcta" onClick={() => restart(true)}>
@@ -225,7 +337,7 @@ export default function Home() {
         ) : (
           <>
             <div className="mtitle">
-              <h1 tabIndex={-1}>Patient orientation</h1>
+              <h1 tabIndex={-1}>{draft?.title ?? "Patient orientation"}</h1>
               <span>Practice only · Clinical review pending</span>
             </div>
             <div className="mgrid">
@@ -257,46 +369,86 @@ export default function Home() {
                   ))}
                 </div>
                 {tab === "Interview"
-                  ? prompts.map(([id, label, reply]) => (
-                      <div key={id}>
-                        <button
-                          aria-disabled={!live || seen.includes(id)}
-                          onClick={() => live && !seen.includes(id) && send(id)}
-                        >
-                          {label}
-                          {seen.includes(id) ? <Check /> : <ChevronRight />}
-                        </button>
-                        {seen.includes(id) && <p>“{reply}”</p>}
-                      </div>
-                    ))
-                  : notes.map(([id, label, condition]) => {
-                      const enabled = available(seen, condition);
-                      return (
+                  ? draft
+                    ? draft.topics.map(
+                        ([question, context, follow, source], i) => {
+                          const id = topicId(i);
+                          const asked = seen.includes(id);
+                          return (
+                            <div key={id}>
+                              <button
+                                aria-disabled={asked || !live}
+                                onClick={() => live && !asked && send(id)}
+                              >
+                                {question}
+                                {asked ? <Check /> : <ChevronRight />}
+                              </button>
+                              {asked && (
+                                <article className="sourceNote">
+                                  <b>Source note</b>
+                                  <p>{context}</p>
+                                  <b>Follow-up question</b>
+                                  <p>{follow}</p>
+                                  <a
+                                    href={draft.source}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    NHLBI · {source} ↗
+                                  </a>
+                                </article>
+                              )}
+                            </div>
+                          );
+                        },
+                      )
+                    : prompts.map(([id, label, reply]) => (
                         <div key={id}>
                           <button
-                            aria-disabled={
-                              !live || seen.includes(id) || !enabled
-                            }
-                            aria-describedby={
-                              enabled ? undefined : id + "-hint"
-                            }
+                            aria-disabled={!live || seen.includes(id)}
                             onClick={() =>
-                              live && enabled && !seen.includes(id) && send(id)
+                              live && !seen.includes(id) && send(id)
                             }
                           >
                             {label}
-                            {seen.includes(id) ? <Check /> : <Plus />}
+                            {seen.includes(id) ? <Check /> : <ChevronRight />}
                           </button>
-                          {!enabled && (
-                            <small id={id + "-hint"}>
-                              {condition === "inspect"
-                                ? "Inspect a monitor channel first."
-                                : "Ask about explanations first."}
-                            </small>
-                          )}
+                          {seen.includes(id) && <p>“{reply}”</p>}
                         </div>
-                      );
-                    })}
+                      ))
+                  : notes
+                      .filter(([id]) => !draft || id !== "preference")
+                      .map(([id, label, condition]) => {
+                        const enabled = available(seen, condition);
+                        return (
+                          <div key={id}>
+                            <button
+                              aria-disabled={
+                                !live || seen.includes(id) || !enabled
+                              }
+                              aria-describedby={
+                                enabled ? undefined : id + "-hint"
+                              }
+                              onClick={() =>
+                                live &&
+                                enabled &&
+                                !seen.includes(id) &&
+                                send(id)
+                              }
+                            >
+                              {label}
+                              {seen.includes(id) ? <Check /> : <Plus />}
+                            </button>
+                            {!enabled && (
+                              <small id={id + "-hint"}>
+                                {condition === "inspect"
+                                  ? "Inspect a monitor channel first."
+                                  : "Ask about explanations first."}
+                              </small>
+                            )}
+                          </div>
+                        );
+                      })}
               </section>
               {log}
             </div>

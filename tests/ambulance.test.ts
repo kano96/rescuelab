@@ -1,7 +1,53 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ambulance as a } from "../src/engine/ambulance";
-import { channels, testSeconds } from "../src/engine/ambulance";
+import {
+  channels,
+  testSeconds,
+  createOrientation,
+  type InterviewDraft,
+} from "../src/engine/ambulance";
+
+test("Local topics cannot enter orientation or persist draft text", () => {
+  const draft: InterviewDraft = {
+    title: "Fixture",
+    version: "0.1.0",
+    hash: "fixture-a",
+    topics: [["Fixture question", "Context", "Follow-up", "Reference"]],
+    source: "",
+    reference: "",
+    reflection: "",
+    context: "",
+  };
+  const local = createOrientation(draft);
+  const state = local.transition(local.initial(), {
+    action: "start",
+    key: "start",
+  }).state;
+  const asked = local.transition(state, { action: "topic-0", key: "first" });
+  assert.equal(asked.ok, true);
+  assert.equal(
+    local.transition(asked.state, { action: "topic-0", key: "again" }).ok,
+    false,
+  );
+  for (const action of ["topic-1", "preference", "explain"])
+    assert.equal(local.transition(state, { action, key: "bad" }).ok, false);
+  const snapshot = local.snapshot(asked.state);
+  assert.equal(snapshot.rubric, null);
+  assert.ok(!JSON.stringify(snapshot).includes("Fixture question"));
+  assert.deepEqual(local.replay(snapshot), asked.state);
+  assert.throws(() => a.replay(snapshot));
+  assert.throws(() =>
+    createOrientation({ ...draft, hash: "fixture-b" }).replay(snapshot),
+  );
+  assert.equal(
+    a.transition(
+      a.transition(a.initial(), { action: "start", key: "start" }).state,
+      { action: "topic-0", key: "first" },
+    ).ok,
+    false,
+  );
+});
 import { projectDemoChannel } from "../src/features/monitorDisplay";
 
 import { radio, evaluate } from "../src/engine/radio";
