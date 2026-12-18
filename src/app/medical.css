@@ -1,4 +1,5 @@
 .med {
+  container: medical / inline-size;
   min-height: 100vh;
   --border: #d7e4e4;
   --accent: var(--teal);
@@ -190,7 +191,7 @@
 .labmed dialog p {
   color: var(--secondary);
 }
-.labmed:not(.night) .mgrid button:enabled:hover {
+.labmed:not(.night) .mgrid button:not([aria-disabled="true"]):hover {
   background: #e2f4ee;
   color: #10463f;
 }
@@ -214,7 +215,7 @@
   margin-right: 10px;
 }
 .mcontrols button:enabled:hover,
-.mgrid button:enabled:hover {
+.mgrid button:not([aria-disabled="true"]):hover {
   background: #20515b;
   color: white;
 }
@@ -274,9 +275,17 @@
 .mmonitor strong {
   font-size: 26px;
 }
-.mmonitor button:disabled,
-.mwork div button:disabled {
-  opacity: 1;
+.mgrid button[aria-disabled="true"] {
+  cursor: default;
+}
+.labmed button:focus-visible,
+.labmed ol:focus-visible {
+  outline-color: var(--accent);
+  scroll-margin-block: 84px;
+}
+.mgrid .mphoto button:focus-visible {
+  outline-color: white;
+  box-shadow: 0 0 0 8px #102435;
 }
 .mtabs {
   display: flex;
@@ -353,7 +362,7 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-@media (max-width: 1000px) {
+@container medical (max-width: 1000px) {
   .mgrid {
     grid-template-columns: 1.1fr 1fr;
   }
@@ -364,7 +373,7 @@
     flex-direction: column;
   }
 }
-@media (max-width: 800px) {
+@container medical (max-width: 800px) {
   .mhero,
   .mgrid {
     grid-template-columns: 100%;
@@ -453,7 +462,7 @@
     flex-wrap: wrap;
   }
 }
-@media (max-width: 400px) {
+@container medical (max-width: 400px) {
   .labmed .logo {
     display: none;
   }

@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { ambulance as a } from "../src/engine/ambulance";
 import { radio, evaluate } from "../src/engine/radio";
 import { checkpoint } from "../src/lib/session";
-import { inspectCase, eligibleForReviewExport } from "../src/scenarios/review";
+import {
+  inspectCase,
+  eligibleForReviewExport,
+  selectPracticeCases,
+} from "../src/scenarios/review";
 
 test("M1 schema 1 commands retain score and original event evidence", () => {
   const trace = {
@@ -117,4 +121,47 @@ test("Only a matching private approval passes the offline structural gate", () =
     { transitions: [{ ...sample.transitions[0], observation: "missing" }] },
   ])
     assert.throws(() => inspectCase(JSON.stringify({ ...sample, ...change })));
+});
+
+test("Offline selection returns only exact current cases and no private metadata", () => {
+  const make = (id: string) => JSON.stringify({ ...sample, id });
+  const decisions = new Map<string, unknown>();
+  const candidates = [
+    "bad JSON",
+    make("missing"),
+    make("fixture"),
+    make("fixture"),
+  ];
+  for (const id of [
+    "fixture",
+    "draft",
+    "withdrawn",
+    "stale",
+    "altered",
+    "wrong-scope",
+  ]) {
+    const json = make(id);
+    const decision = {
+      ...inspectCase(json),
+      status: "approved",
+      reviewRef: "private-test-only",
+    };
+    decisions.set(id, decision);
+    if (id === "draft" || id === "withdrawn") decision.status = id;
+    if (id === "wrong-scope") decision.scope = "partial";
+    if (id === "stale") candidates.push(json.replace("1.0.0", "1.0.1"));
+    else if (id === "altered")
+      candidates.push(json.replace("toggle", "changed"));
+    else candidates.push(json);
+  }
+  assert.deepEqual(selectPracticeCases(candidates, decisions), [
+    make("fixture"),
+  ]);
+  decisions.set("fixture", {
+    ...inspectCase(make("fixture")),
+    reviewRef: "private-test-only",
+    status: "withdrawn",
+  });
+  assert.deepEqual(selectPracticeCases(candidates, decisions), []);
+  assert.deepEqual(selectPracticeCases(candidates, new Map()), []);
 });

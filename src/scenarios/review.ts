@@ -92,3 +92,23 @@ export function eligibleForReviewExport(json: string, privateRecord: unknown) {
     return false;
   }
 }
+
+// Offline only. The caller supplies one current decision per ID from a
+// separate trusted register. Never return the register or reviewer metadata.
+export function selectPracticeCases(
+  candidates: readonly string[],
+  currentDecisions: ReadonlyMap<string, unknown>,
+): string[] {
+  const selected = new Set<string>();
+  for (const json of candidates) {
+    let id: string;
+    try {
+      id = inspectCase(json).id;
+    } catch {
+      continue;
+    }
+    if (eligibleForReviewExport(json, currentDecisions.get(id)))
+      selected.add(json);
+  }
+  return [...selected];
+}

@@ -135,14 +135,12 @@ export default function Home() {
               </button>
               <button
                 onClick={() => send("pause")}
-                disabled={!live}
                 aria-label="Pause simulation"
               >
                 <Pause size={17} />
                 <span>Pause</span>
               </button>
               <button
-                disabled={!live}
                 onClick={() => {
                   send("pause");
                   open("end");
@@ -262,17 +260,18 @@ export default function Home() {
                   return (
                     <button
                       key={id}
-                      disabled={!live || checked}
+                      aria-disabled={!live || checked}
                       aria-label={"Inspect " + label}
-                      onClick={() => send(id)}
+                      aria-describedby={id + "-reading " + id + "-unit"}
+                      onClick={() => live && !checked && send(id)}
                     >
                       <Icon size={20} />
                       <span>
                         {label}
-                        <small>Not measured</small>
+                        <small id={id + "-reading"}>Not measured</small>
                       </span>
                       <strong>—</strong>
-                      <small>{unit}</small>
+                      <small id={id + "-unit"}>{unit}</small>
                       {checked ? (
                         <Check size={18} />
                       ) : (
@@ -303,8 +302,8 @@ export default function Home() {
                   ? prompts.map(([id, label, reply]) => (
                       <div key={id}>
                         <button
-                          disabled={!live || seen.includes(id)}
-                          onClick={() => send(id)}
+                          aria-disabled={!live || seen.includes(id)}
+                          onClick={() => live && !seen.includes(id) && send(id)}
                         >
                           {label}
                           {seen.includes(id) ? <Check /> : <ChevronRight />}
@@ -317,14 +316,21 @@ export default function Home() {
                       return (
                         <div key={id}>
                           <button
-                            disabled={!live || seen.includes(id) || !enabled}
-                            onClick={() => send(id)}
+                            aria-disabled={
+                              !live || seen.includes(id) || !enabled
+                            }
+                            aria-describedby={
+                              enabled ? undefined : id + "-hint"
+                            }
+                            onClick={() =>
+                              live && enabled && !seen.includes(id) && send(id)
+                            }
                           >
                             {label}
                             {seen.includes(id) ? <Check /> : <Plus />}
                           </button>
                           {!enabled && (
-                            <small>
+                            <small id={id + "-hint"}>
                               {condition === "inspect"
                                 ? "Inspect a monitor channel first."
                                 : "Ask about explanations first."}

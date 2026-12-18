@@ -30,7 +30,7 @@ This is a solo-builder oriented plan; clinical reviewer and pilot participants a
 
 ## M2A preparation while recruiting a reviewer (approved locally)
 
-The landing page at `/` introduces RescueLab. The internal orientation at `/ambulance` uses a fictional patient, five unavailable channels and a practice timer. The [blank worksheet](CLINICAL_REVIEW_TEMPLATE.md) and structural checks support private preparation. Clinical integration, trace execution against a clinical model and publication remain blocked. Browser-visible clinical answers remain an open decision.
+The landing page at `/` introduces RescueLab. The internal orientation at `/ambulance` uses a fictional patient, five unavailable channels and a practice timer. The [blank worksheet](CLINICAL_REVIEW_TEMPLATE.md) and structural checks support private preparation. Clinical integration, trace execution against a clinical model and publication remain blocked. The owner accepts browser-visible rules and answers for educational practice.
 
 The [curriculum](PRD.md#5-candidate-curriculum) stays focused on prehospital medicine. Use Signal Ridge as a regression fixture. Once a reviewed patient case exists, make it the featured experience and keep the radio exercise out of the clinical catalog. A communications curriculum would require a separate scope decision.
 
@@ -41,7 +41,18 @@ The [curriculum](PRD.md#5-candidate-curriculum) stays focused on prehospital med
 | 3 | Prototype an internal English ambulance scene with a fictional patient. Let a guest open an interview, inspect the monitor and record an observation. Use neutral prompts and “Not measured” for unavailable values. | Show a chronological record of interactions and an unscored debrief. No invented physiology, clinical recommendations, treatment effects or claims of competence. Keep drafts outside the public repository. |
 | 4 | Prepare a private review worksheet and test harness. Confirm whether inspectable browser-side answers are acceptable for practice. | Reviewer can annotate each decision, expected state, disclosure, source and scoring rule. Unknowns stay explicit. |
 
-**Clinical integration (T08).** Confirm reviewer qualifications, availability and scope. Decide the first case together, with respiratory distress/asthma as the current candidate. For each path, obtain the starting observations, permitted actions, timing, expected changes, terminal reason, accepted alternatives and scoring evidence. Link every clinical claim to an edition and section. Run the baseline, adverse and alternative traces and compare with reviewer expectations. Record approval of the exact version and content hash privately, including review date, limitations and consent for any public attribution. Changes to clinical logic require renewed approval.
+### M2A technical closure — local only
+
+The [guest journey at 01e3c36](https://github.com/kano96/rescuelab/commit/01e3c36105cf3af7f6771c40b00c794997f0ae51) and subsequent local checks satisfy the technical preparation criteria. See the [evidence log](evidence/LOG.md).
+
+1. **CONFIRMED** on 2026-12-18. The owner accepts browser-visible answers and rules for educational practice. This does not authorize publication, formal assessment or disclosure of private review material.
+2. [Offline selection](../src/scenarios/review.ts) requires a separate trusted register with one current decision per case ID. Synthetic tests demonstrate exclusions and withdrawal. Recheck this boundary before any future catalog build.
+3. [Radio rehearsal](../tests/review.test.ts) covers baseline, adverse and alternative paths, including the first differing step. A future clinical model needs independent reviewer expectations.
+4. [Accessibility checks](../tests/accessibility.spec.ts) cover keyboard focus, narrow layouts, CSS zoom and sampled contrast in both themes. The [review worksheet](CLINICAL_REVIEW_TEMPLATE.md) is ready for private use.
+
+### M2B — Clinical integration (T08)
+
+Begin clinical work after reviewer confirmation and agreement on the first case. Respiratory distress/asthma remains a candidate. For each path, obtain the starting observations, permitted actions, timing, expected changes, terminal reason, accepted alternatives and scoring evidence. Link every clinical claim to an edition and section. Run the baseline, adverse and alternative traces and compare with reviewer expectations. Record approval of the exact version and content hash privately, including review date, limitations and consent for any public attribution. Changes to clinical logic require renewed approval.
 
 **Schedule decision.** If no reviewer is confirmed by Dec 21, flag the Dec 25–30 target as at risk. Continue only authorized, non-clinical preparation. M2 stays open until T08 passes. Do not substitute the radio exercise or an empty patient interface for a reviewed case.
 

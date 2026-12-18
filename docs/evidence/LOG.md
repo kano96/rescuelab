@@ -186,3 +186,30 @@ The owner approved local M2A while recruiting a clinical reviewer. The working t
 | Visual review | Checked the briefing and running workspace at 1366 × 900. |
 
 The five-minute practice timer has no clinical meaning. No symptoms, clinical readings, treatment effects, scores or patient outcomes were modeled for the orientation. The [worksheet](../CLINICAL_REVIEW_TEMPLATE.md) is blank. The offline gate checks structure and matching review metadata using abstract fixtures only. Reviewer selection, clinical model, expected path comparisons, permission for browser-visible answers and exact case approval remain open. Reviewed clinical cases remain at zero.
+
+## 2026-12-18 — M2A exit review
+
+Reviewed [01e3c36](https://github.com/kano96/rescuelab/commit/01e3c36105cf3af7f6771c40b00c794997f0ae51) on main, following [fa52d43](https://github.com/kano96/rescuelab/commit/fa52d43). HEAD and the local origin/main reference matched before this documentation update.
+
+| Area | Evidence and limits |
+|---|---|
+| Guest flow | The landing at `/` links to the briefing at `/ambulance`. The workspace starts light and offers a dark theme. The development URL is [127.0.0.1:3189](http://127.0.0.1:3189). One featured exercise is available. A clinical catalog is absent. |
+| Verification | The pre-commit run passed ESLint, TypeScript, production build, 13 unit tests and 9 Chrome tests. The [ambulance journey](../../tests/ambulance.spec.ts) covered 360, 768 and 1366 px, both theme switches, retained interview feedback, five channels, notes, recovery, debrief and retry. This review reran the 13 unit tests with zero failures. No full accessibility audit is claimed. |
+| M2A checks 1 and 3 | Shared lifecycle and replay, the M1 score and event references, and the unscored ambulance orientation have local test evidence. The orientation supplies no clinical measurements or treatment effects. |
+| M2A check 2 | [Offline validation](../../src/scenarios/review.ts) checks references, version, scope and SHA-256 against a supplied record. [Synthetic tests](../../tests/ambulance.test.ts) exercise rejection paths. Only tests call the approval helper. No end-to-end selection or publication safeguard has been demonstrated. |
+| M2A check 4 | The [blank worksheet](../CLINICAL_REVIEW_TEMPLATE.md) exists. Trace summaries are strings. The validator does not execute or compare ordered paths. Browser visibility of practice answers remains an owner decision. |
+
+**Recommendation.** Accept the local interface and keep M2A closure pending the [proposed exit checks](../ROADMAP.md#m2a-exit-review-and-proposed-next-steps). M2B awaits a qualified reviewer and agreed case scope. Zero cases have clinical approval. T05 remains deferred. This review made no AWS calls, deployments or infrastructure changes.
+
+## 2026-12-18 — M2A technical closure in the local working tree
+
+The owner accepted browser-visible educational practice answers and rules. The following changes follow [01e3c36](https://github.com/kano96/rescuelab/commit/01e3c36105cf3af7f6771c40b00c794997f0ae51) and supersede the pending items in the exit review above. They are separate from that commit.
+
+| Check | Observed result |
+|---|---|
+| [Offline selection](../../tests/ambulance.test.ts) | One distinct synthetic case passed. Missing decisions, malformed JSON, drafts, withdrawals, stale versions, changed bytes and incomplete scope failed. Withdrawing the remaining decision yielded an empty selection. The separate register is trusted input and is never returned. |
+| [Worksheet rehearsal](../../tests/review.test.ts) | Signal Ridge baseline verified at 2 seconds with event references 2, 3, 4, 6. Adverse path timed out at 180 seconds with only event 2 credited. Alternative verified at 2 seconds with references 3, 2, 4, 7. Tests compared messages, actions, elapsed times, visible signal, terminal reason, score, evidence and replay. An intentional discrepancy was detected at step 2. |
+| [Accessibility](../../tests/accessibility.spec.ts) | Chrome with reduced motion in both themes. Keyboard focus returned after pause and scene dialogs. Checked the first monitor channel description, retained focus, 320 px reflow and sampled text contrast of at least 4.5 to 1. At 1280 px with 200% CSS zoom, monitor content initially overflowed. Container queries corrected the issue. These checks do not constitute a full accessibility audit. |
+| Local verification | TypeScript, ESLint, production build, 18 unit tests and 11 Chrome tests passed. The [worksheet](../CLINICAL_REVIEW_TEMPLATE.md) includes a private meeting guide and blank per-step comparison table. |
+
+M2A technical preparation is complete locally. The synthetic selector has no public export integration. The radio rehearsal provides no clinical validation. M2B depends on a qualified reviewer and agreed case scope. Zero clinical cases approved. No AWS calls, infrastructure changes, deployment or external publication.
