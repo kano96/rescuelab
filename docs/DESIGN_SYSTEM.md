@@ -1,6 +1,6 @@
 # Design System — RescueLab
 
-Version 0.2 | English, light entry pages and dark simulation workspace approved for M1. Specific tokens remain adjustable. The local experience uses Manrope headings, IBM Plex Sans body text and an original illustrated radio relay in place of a clinical scene.
+Version 0.3 | The ambulance simulation opens in light mode. Its toolbar switches between light and dark during practice without changing the clock, observations or event log. Each new attempt or page reload defaults to light. The landing, briefing and debrief stay light. Signal Ridge retains its M1 styling.
 
 ## Product feel
 

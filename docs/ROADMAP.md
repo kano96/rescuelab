@@ -30,7 +30,7 @@ This is a solo-builder oriented plan; clinical reviewer and pilot participants a
 
 ## M2A preparation while recruiting a reviewer (approved locally)
 
-The internal orientation at `/` uses a fictional patient, five unavailable channels and a practice timer. The [blank worksheet](CLINICAL_REVIEW_TEMPLATE.md) and structural checks support private preparation. Clinical integration, trace execution against a clinical model and publication remain blocked. Browser-visible clinical answers remain an open decision.
+The landing page at `/` introduces RescueLab. The internal orientation at `/ambulance` uses a fictional patient, five unavailable channels and a practice timer. The [blank worksheet](CLINICAL_REVIEW_TEMPLATE.md) and structural checks support private preparation. Clinical integration, trace execution against a clinical model and publication remain blocked. Browser-visible clinical answers remain an open decision.
 
 The [curriculum](PRD.md#5-candidate-curriculum) stays focused on prehospital medicine. Use Signal Ridge as a regression fixture. Once a reviewed patient case exists, make it the featured experience and keep the radio exercise out of the clinical catalog. A communications curriculum would require a separate scope decision.
 

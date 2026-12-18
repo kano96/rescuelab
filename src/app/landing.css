@@ -1,0 +1,147 @@
+.landing {
+  background: white;
+}
+.landing header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 19px max(5%, (100% - 1200px)/2);
+}
+.landing header a:hover {
+  color: var(--teal);
+}
+.horizon {
+  background:
+    url(/valley.svg) center bottom / max(100%, 1080px) auto no-repeat,
+    linear-gradient(#fff 0%, #eefaf8 45%, #ffeac4);
+  text-align: center;
+  padding: clamp(50px, 8vh, 110px) 18px max(220px, 19vw);
+}
+.landing strong {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+.intro h1 {
+  font-size: clamp(54px, 6.6vw, 112px);
+  letter-spacing: -0.065em;
+  margin: 16px auto 20px;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.intro p {
+  max-width: 560px;
+  margin: auto;
+  font-size: clamp(17px, 1.5vw, 21px);
+  text-wrap: balance;
+}
+.intro a,
+.landing aside a {
+  margin: 28px 0 12px;
+  background: var(--teal);
+  color: white;
+  padding: 16px 28px;
+  border-radius: 30px;
+  gap: 16px;
+  font-size: 17px;
+}
+.intro a:hover,
+.landing aside a:hover {
+  background: #10463f;
+}
+.intro small {
+  display: block;
+  color: #38525b;
+  font-size: 14px;
+}
+.landing #practice {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 8%;
+  width: min(89%, 1060px);
+  margin: 80px auto;
+}
+.landing h2 {
+  margin: 14px 0 20px;
+}
+.landing ol {
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+.landing li {
+  display: flex;
+  gap: 20px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  counter-increment: step;
+}
+.landing li:before {
+  content: counter(step, decimal-leading-zero);
+  font: 600 16px var(--sans);
+  color: var(--teal);
+}
+.landing h3 {
+  font-size: 19px;
+  margin-bottom: 5px;
+}
+.landing aside {
+  background: #e6f5f1;
+  padding: clamp(25px, 3vw, 48px);
+  border-radius: 24px;
+  align-self: start;
+}
+.landing aside > svg {
+  margin-bottom: 20px;
+  color: var(--teal);
+}
+.landing aside span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 14px;
+}
+.landing footer {
+  display: block;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  padding: 24px;
+  border-top: 1px solid var(--line);
+  background: white;
+}
+@media (max-width: 760px) {
+  .landing #practice {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin: 44px auto;
+  }
+  .landing .brand {
+    font-size: 20px;
+  }
+  .landing header a {
+    font-size: 14px;
+  }
+  .landing .logo {
+    width: 30px;
+    height: 30px;
+    margin-right: 5px;
+  }
+  .intro h1 {
+    max-width: 12ch;
+  }
+  .horizon {
+    background-size:
+      890px auto,
+      cover;
+    padding-bottom: 170px;
+  }
+  .landing header {
+    padding: 15px 4%;
+  }
+  .landing header a svg {
+    display: none;
+  }
+}

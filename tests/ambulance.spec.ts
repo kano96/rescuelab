@@ -12,8 +12,15 @@ for (const width of [360, 768, 1366])
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
     await fit();
+    await page.getByRole("link", { name: "Try a scenario" }).press("Enter");
+    await expect(page).toHaveURL(/\/ambulance$/);
+    await fit();
     await button("Start simulation").press("Enter");
     await expect(page.getByText("Not measured")).toHaveCount(5);
+    const lab = page.locator(".labmed");
+    await expect(lab).toHaveCSS("background-color", "rgb(245, 249, 249)");
+    await button("Switch to dark mode").press("Enter");
+    await expect(lab).toHaveCSS("background-color", "rgb(8, 22, 34)");
     await fit();
     await button("Expand scene").click();
     await page.keyboard.press("Escape");
@@ -21,6 +28,8 @@ for (const width of [360, 768, 1366])
     await expect(button("Monitor shows no readings")).toBeDisabled();
     await button("Interview").click();
     await button("Would you like me to explain what I’m doing?").click();
+    await button("Switch to light mode").click();
+    await expect(lab).toHaveCSS("background-color", "rgb(245, 249, 249)");
     await expect(
       page.getByText("“Yes, please. One step at a time.”", { exact: true }),
     ).toBeVisible();

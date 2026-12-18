@@ -159,14 +159,44 @@
   padding: 24px 0;
 }
 .labmed {
+  background: #f5f9f9;
+  --surface: white;
+  --secondary: #48626b;
+  --heart: #08685e;
+  --oxygen: #09669b;
+  --respiration: #825608;
+  --pressure: #6444a2;
+  --temperature: #a34320;
+}
+.labmed.night {
+  --surface: #102435;
+  --secondary: #aec5d3;
+  --heart: #71ead0;
+  --oxygen: #68ceff;
+  --respiration: #f6cf76;
+  --pressure: #c2afff;
+  --temperature: #ffad87;
   background: #081622;
   color: #edf5fb;
   --border: #294153;
   --accent: #66e0ce;
 }
 .labmed .mbar,
-.mgrid section {
-  background: #102435;
+.mgrid section,
+.labmed dialog {
+  background: var(--surface);
+  color: inherit;
+}
+.labmed dialog p {
+  color: var(--secondary);
+}
+.labmed:not(.night) .mgrid button:enabled:hover {
+  background: #e2f4ee;
+  color: #10463f;
+}
+.labmed:not(.night) .mgrid .mphoto button:hover {
+  background: #10463f;
+  color: white;
 }
 .labmed .brand span:last-child,
 .mgrid h2 svg,
@@ -194,7 +224,7 @@
 .mtitle span,
 .labmed .mdisclaimer,
 .mgrid small {
-  color: #aec5d3;
+  color: var(--secondary);
   font-size: 14px;
 }
 .mgrid {
@@ -222,19 +252,19 @@
   text-align: left;
   border-top: 1px solid var(--border);
   padding: 10px 0;
-  color: #71ead0;
+  color: var(--heart);
 }
 .mmonitor button:nth-child(3) {
-  color: #68ceff;
+  color: var(--oxygen);
 }
 .mmonitor button:nth-child(4) {
-  color: #f6cf76;
+  color: var(--respiration);
 }
 .mmonitor button:nth-child(5) {
-  color: #c2afff;
+  color: var(--pressure);
 }
 .mmonitor button:nth-child(6) {
-  color: #ffad87;
+  color: var(--temperature);
 }
 .mmonitor small {
   display: block;
@@ -423,9 +453,15 @@
     flex-wrap: wrap;
   }
 }
-@media (max-width: 370px) {
+@media (max-width: 400px) {
   .labmed .logo {
     display: none;
+  }
+  .labmed .mbar .mcontrols button {
+    padding-inline: 8px;
+  }
+  .labmed .brand {
+    font-size: 18px;
   }
   .mtabs {
     gap: 10px;

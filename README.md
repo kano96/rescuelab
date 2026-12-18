@@ -43,7 +43,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost](http://127.0.0.1:3000). Choose **Start simulation**. Open **Observations** to record notes. Choose **End → View debrief** for an unscored chronology. The five-minute limit is a practice timer. The monitor has no clinical data. The clock pauses when the page is hidden. A refresh restores a compatible attempt paused, or returns to its completed debrief. To reset, pause and discard or return home from the debrief. If storage is unavailable, play continues in memory.
+Open [localhost](http://127.0.0.1:3189). Choose **Try a scenario** to read the ambulance briefing, then **Start simulation**. Open **Observations** to record notes. Choose **End → View debrief** for an unscored chronology. The five-minute limit is a practice timer. The monitor has no clinical data. The clock pauses when the page is hidden. A refresh restores a compatible attempt paused, or returns to its completed debrief. To reset, pause and discard or return home from the debrief. If storage is unavailable, play continues in memory.
 
 No environment variables, AWS credentials, database or provider setup are needed for this exercise. Fonts and illustrations are bundled locally. The browser can inspect the synthetic rules and scoring. Keep clinical drafts and private review materials outside the public repository.
 
@@ -62,8 +62,8 @@ The browser suite launches the production build on loopback port 3196 and uses i
 
 ## Implementation
 
-- [Ambulance workspace](src/app/page.tsx) and [orientation rules](src/engine/ambulance.ts) use a local fictional illustration generated with OpenAI ImageGen.
-- The [engine](src/engine/engine.ts) shares lifecycle and replay with [Signal Ridge](http://127.0.0.1:3000/signal-ridge). Its [radio rules](src/engine/radio.ts) and [workspace](src/features/Workspace.tsx) remain isolated.
+- [Ambulance workspace](src/app/ambulance/page.tsx) and [orientation rules](src/engine/ambulance.ts) use a local fictional illustration generated with OpenAI ImageGen.
+- The [engine](src/engine/engine.ts) shares lifecycle and replay with [Signal Ridge](http://127.0.0.1:3189/signal-ridge). Its [radio rules](src/engine/radio.ts) and [workspace](src/features/Workspace.tsx) remain isolated.
 - The [private review worksheet template](docs/CLINICAL_REVIEW_TEMPLATE.md) explains the offline format and outstanding review steps.
 - [Clock](src/lib/clock.ts) and [checkpoint storage](src/lib/session.ts) isolate browser concerns.
 - [Roadmap](docs/ROADMAP.md) tracks the clinical review and separate deployment gates. Eligible promotional credits may be used with authorization. Out-of-pocket budget is USD 0.
