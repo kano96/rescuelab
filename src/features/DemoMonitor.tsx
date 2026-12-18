@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   Activity,
   Check,
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export function DemoMonitor({ state, send }: Props) {
+  const connection = useRef<HTMLButtonElement>(null);
   const { selected, sensors, remaining, seen } = state;
   const live = state.phase === "running";
   const status = sensors[selected];
@@ -72,7 +74,7 @@ export function DemoMonitor({ state, send }: Props) {
       <div className="equipment">
         <div className="equipmentTitle">
           <b>{current[1]}</b>
-          <span role="status">
+          <span>
             {testing ? "Testing… " + remaining + " s" : labels[status]}
           </span>
         </div>
@@ -113,6 +115,7 @@ export function DemoMonitor({ state, send }: Props) {
         <small>Test patterns only · No patient readings</small>
         <div className="equipmentActions">
           <button
+            ref={connection}
             disabled={!live}
             onClick={() => send(connected ? "disconnect" : "connect")}
           >
@@ -124,8 +127,8 @@ export function DemoMonitor({ state, send }: Props) {
                 : "Connect sensor"}
           </button>
           <button
-            disabled={!live || !connected || testing}
-            onClick={() => send("measure")}
+            aria-disabled={!live || !connected || testing}
+            onClick={() => live && connected && !testing && send("measure")}
           >
             <Play size={15} />
             {testing
@@ -139,7 +142,10 @@ export function DemoMonitor({ state, send }: Props) {
           <button
             className="signalLoss"
             disabled={!live}
-            onClick={() => send("lose-signal")}
+            onClick={() => {
+              send("lose-signal");
+              connection.current?.focus();
+            }}
           >
             <RadioTower size={16} /> Simulate signal loss
           </button>

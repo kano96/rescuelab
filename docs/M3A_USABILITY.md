@@ -22,3 +22,18 @@ Record one row per task in private notes. Time from the end of the prompt to com
 |---|---|---|---|---|---|
 
 Report counts, denominators, limitations and recurring issues. Keep browser automation measurements separate from participant results.
+
+## Accessibility verification on a configured workstation
+
+Use the synthetic orientation. Record browser, operating system, assistive technology and versions. Test speech separately from the automated keyboard run.
+
+1. Verify that the briefing, practice and review headings announce after navigation. Open and dismiss the scene dialog. Confirm that focus returns to its trigger.
+2. Ask a question, start an equipment test and simulate signal loss. Listen for a single meaningful announcement per action without a spoken countdown. Check that the reconnect control has focus.
+3. Restore a paused attempt and open the debrief. Filter by equipment. Use Up, Down, Home and End on the timeline. Confirm that each selection exposes its time, original event number and message. Use Tab to leave the list regardless of its length.
+4. Reach the first and last event using the step buttons and slider. Check that unavailable actions are announced, focus is retained and retry starts a fresh attempt.
+
+Record omissions, repetitions and blockers. A passing browser role assertion alone cannot confirm speech output.
+
+## Performance follow-up
+
+Run the synthetic orientation on a representative mid-range device with the intended browser and network. Record hardware, connection, cache state and repeated entry and feedback timings. Compare with the 3 s and 200 ms targets. Keep actual device results separate from desktop viewport emulation and from pilot task times.

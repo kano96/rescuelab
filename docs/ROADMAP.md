@@ -87,6 +87,15 @@ Begin clinical work after reviewer confirmation and agreement on the first case.
 3. Verify [PRD performance targets](PRD.md) for cached entry and action feedback. Record device, network and timings. Keep local measurements separate from representative device results.
 4. Use the [anonymous usability script](M3A_USABILITY.md) with consenting adults and synthetic content only after authorization. Document points of confusion and task completion only after actual sessions. No recruitment or external sharing is implied.
 
+### M3A verification plan
+
+[794c38c](https://github.com/kano96/rescuelab/commit/794c38c9db69f0beec825442f9bf1745b79cc791) delivers local practice and interactive review. The owner authorized local verification with the synthetic orientation. See the [verification results](evidence/LOG.md#m3a-local-verification) for the scope and limitations of automated checks.
+
+1. **Keyboard and visual review.** Start at the landing page. Use only keyboard navigation to ask a question, operate a sensor, add a note, pause, recover, filter the timeline, move the slider and retry. Check focus after each transition and verify event announcements with a screen reader. Inspect both themes, zoom, long entries and narrow screens for clipped or obscured controls.
+2. **Recovery and review.** Exercise immediate exit, timeout, repeated events within one second, unavailable filters, long logs, damaged storage and storage denial in the ambulance. Verify that filters retain original event references and that revisiting earlier events never exposes later notes. Use abstract fixtures for any draft-specific checks.
+3. **Performance.** Measure cached guest entry through an enabled scene on a representative mid-range device and network against the 3-second target. Measure input to visible feedback against 200 ms. Record the environment, sample count and variability. Report emulation separately if real hardware is unavailable.
+4. **Pilot preparation.** Rehearse the [script](M3A_USABILITY.md) internally. After separate authorization and consent, use only the synthetic orientation with adults. Track pilot outcomes under T16. The proposed participant count is a recruitment target, not a clinical approval requirement.
+
 **M3 completion.** After T08 passes, connect the eligible case selection to the guest journey and test exclusion of missing, withdrawn and stale approvals. Verify one approved case from briefing through retry on a separately authorized preview (T05). Local checks can proceed without AWS. T05 is deferred and is not a prerequisite for local T08 sign-off.
 
 ## Prioritized implementation backlog

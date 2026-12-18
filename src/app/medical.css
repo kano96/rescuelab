@@ -331,6 +331,9 @@
   border-top: 1px solid var(--border);
 }
 .mlog time {
+  flex: none;
+  align-self: flex-start;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .mreview {
@@ -485,6 +488,14 @@
     flex-wrap: wrap;
   }
 }
+@container medical (max-width: 350px) {
+  .labmed .brand {
+    font-size: 0;
+  }
+  .labmed .logo {
+    display: grid;
+  }
+}
 .mmonitor h2 span {
   margin-left: auto;
   font: 600 12px var(--sans);
@@ -582,11 +593,12 @@
   min-height: 42px;
   gap: 6px;
 }
-.equipmentActions button:enabled:last-child {
+.equipmentActions button:not([aria-disabled="true"]):last-child {
   background: var(--accent);
   color: var(--surface);
 }
-.equipmentActions button:disabled {
+.equipmentActions button:disabled,
+.equipmentActions button[aria-disabled="true"] {
   opacity: 1;
   color: var(--secondary);
   background: var(--border);

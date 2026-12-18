@@ -81,6 +81,8 @@ M3A local practice is unscored. The patient scene repeats the latest scripted re
 
 The ambulance debrief groups events by interview, equipment, notes and session. The slider steps through visible events in the current filter. The event number is the original sequence number, including any earlier hidden clock commands. Reconstruct the state through that command before showing equipment and notes. Do not display future observations. Use source labels for private draft material.
 
+Keep a single timeline event in the tab order. Arrow Up and Down move selection, Home and End select the first and last visible events, and Tab leaves the list. Keep focus on unavailable step buttons when a boundary is reached. Announce meaningful equipment events through one status region. Avoid announcing countdown changes. After a simulated loss, move focus to Reconnect.
+
 First show case-completion status and deterministic rubric, then a time-ordered evidence path with select relevant state snapshots; then missed objectives, actionable learning notes and references. Keep uncertainty explicit. Never label learner as clinically competent based on an attempt.
 
 ## Quality checklist

@@ -84,12 +84,40 @@ export function SessionReview({ state, runtime, draft }: Props) {
       <div className="reviewColumns">
         <section className="reviewList">
           <h2>Timeline</h2>
-          <ol ref={list} aria-label="Session timeline">
+          <small id="timelineHelp">
+            Use ↑ and ↓ to explore events. Home and End jump to the first and
+            last.
+          </small>
+          <ol
+            ref={list}
+            aria-label="Session timeline"
+            aria-describedby="timelineHelp"
+          >
             {entries.map((e, i) => {
               const EntryIcon = icons[groupOf(e)];
               return (
                 <li key={e.key}>
                   <button
+                    tabIndex={i === index ? 0 : -1}
+                    aria-describedby="timelineHelp"
+                    onKeyDown={(event) => {
+                      const target =
+                        event.key === "ArrowUp"
+                          ? Math.max(0, i - 1)
+                          : event.key === "ArrowDown"
+                            ? Math.min(entries.length - 1, i + 1)
+                            : event.key === "Home"
+                              ? 0
+                              : event.key === "End"
+                                ? entries.length - 1
+                                : null;
+                      if (target === null) return;
+                      event.preventDefault();
+                      choose(target);
+                      list.current?.children[target]
+                        ?.querySelector("button")
+                        ?.focus();
+                    }}
                     aria-current={i === index ? "step" : undefined}
                     onClick={() => choose(i)}
                   >
@@ -106,8 +134,8 @@ export function SessionReview({ state, runtime, draft }: Props) {
           <div className="reviewStep">
             <button
               aria-label="Previous event"
-              disabled={index === 0}
-              onClick={() => choose(index - 1)}
+              aria-disabled={index === 0}
+              onClick={() => index > 0 && choose(index - 1)}
             >
               <ArrowLeft size={20} />
             </button>
@@ -116,8 +144,8 @@ export function SessionReview({ state, runtime, draft }: Props) {
             </label>
             <button
               aria-label="Next event"
-              disabled={index === entries.length - 1}
-              onClick={() => choose(index + 1)}
+              aria-disabled={index === entries.length - 1}
+              onClick={() => index < entries.length - 1 && choose(index + 1)}
             >
               <ArrowRight size={20} />
             </button>
@@ -134,7 +162,7 @@ export function SessionReview({ state, runtime, draft }: Props) {
             }
             onChange={(e) => choose(Number(e.target.value) - 1)}
           />
-          <div className="reviewMoment" role="status">
+          <div className="reviewMoment" role="status" aria-atomic="true">
             <b>
               <Icon size={17} />
               {selected} · {clock(current.time)} · #{current.seq}

@@ -579,8 +579,8 @@ function Workspace({
                 </button>
               ))}
             </div>
-            <div role="status" className="msr">
-              {receipt.message}
+            <div role="status" aria-atomic="true" className="msr">
+              {receipt.ok ? events.at(-1)?.message : receipt.message}
             </div>
           </>
         )}

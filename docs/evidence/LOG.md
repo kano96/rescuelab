@@ -264,9 +264,43 @@ The local interview records selected questions and displays source notes. It doe
 
 ## 2026-12-18 — M3A local guest practice and interactive review
 
+Recorded in [794c38c — immersive simulation and interactive debrief](https://github.com/kano96/rescuelab/commit/794c38c9db69f0beec825442f9bf1745b79cc791). GitHub main matched this commit at push time. The 14 staged files were checked against 24 private draft markers with no matches. The following results are from the implementation run.
+
 Owner authorized local experience work in parallel with reviewer recruitment. Changes follow 5c7bf64. The [debrief](../../src/features/SessionReview.tsx) uses [command replay](../../src/features/reviewEvents.ts) at the selected event. Filters change navigation only. The first mobile run exposed horizontal overflow from a shared two-column definition list. A scoped single-column layout resolved it.
 
 - 24 unit tests passed, including same-second equipment changes, future-note isolation and immutable replay. TypeScript, ESLint, build and diff checks passed. The existing marker check reported no known review markers in 55 browser assets and prerendered files.
 - All 16 Chrome cases individually reported success after the layout fix. The sandbox runner stalled during server shutdown and was interrupted after those results. A full rerun completed normally with 16 passes in 32.2 seconds. Covered 320 px keyboard and zoom checks, 360 and 1366 px debrief navigation, filters, slider, notes, sensor history, retry and the guest journey at 768 px. No extra screenshot review was completed.
 - One local Chrome run on loopback after a warm reload measured 78 ms at 360 px and 74 ms at 1366 px from the start-button automation to an enabled question. Click to caption DOM mutation took 2 ms at both widths. These samples exclude page load and do not measure completed paint or real device and network performance.
 - [Usability protocol](../M3A_USABILITY.md) prepared. No participants or representative device results. No private draft text added, clinical findings, scoring, external publication, AWS calls or deployment. T08 and authorized preview verification remain open.
+
+### M3A readiness review
+
+Before these documentation edits, HEAD and the local origin/main reference matched 794c38c. All 24 unit tests passed again. The 16 Chrome results above were not rerun during this review.
+
+| Area | Evidence and outstanding work |
+|---|---|
+| Practice and debrief | Local functionality demonstrated. [Unit tests](../../tests/ambulance.test.ts) distinguish events within one second and prevent future notes from appearing in earlier states. [Browser tests](../../tests/ambulance.spec.ts) exercise filters, event controls, equipment history and retry. |
+| Accessibility and layout | [Keyboard checks](../../tests/accessibility.spec.ts) exercise focus and dialogs. The interactive review test mixes clicks with a slider keypress. A complete keyboard-only journey, screen reader check and additional visual review remain unverified. |
+| Performance | The warm-start and DOM samples above do not establish the [PRD targets](../PRD.md) on representative hardware. Record device, browser, cache and network conditions with repeated measurements. |
+| Usability | The script is ready. No participant outcomes exist. Keep pilot evidence separate from automated checks and clinical validation. |
+
+Recommendation: accept the feature work and keep M3A verification open. See the [local checklist](../ROADMAP.md#m3a-verification-plan). No clinical review, outreach, AWS access or deployment occurred in this review.
+
+## M3A local verification
+
+2026-12-18 · Local working tree based on 794c38c. Synthetic orientation only. Lint, type checking, 24 unit tests, production build and all 25 Chrome tests passed. No clinical approval, AWS operations, deployment or participant sessions.
+
+1. **Keyboard and layout.** The [practice suite](../../tests/practice.spec.ts) navigated from landing to retry by keyboard, including signal loss, reconnect, note entry, pause, reload, resume, filtering and slider controls. Focus stays on the test control and moves to reconnect after signal loss. The timeline uses one tab stop and supports arrows, Home and End. Status updates exclude repetitive countdowns. Layout checks covered 320, 768 and 1366 px, both practice themes, long content and review. The accessibility suite also covered 200% zoom. Fixed narrow toolbar wrapping and split timestamps. Actual speech output remains unverified.
+2. **Recovery.** Checked immediate exit with empty filters, damaged checkpoints, blocked storage with in-memory timeout and retry, and a restored 500-event history with repeated timestamps. Unit coverage includes historical note isolation.
+3. **Performance.** The [benchmark](../../tests/performance.spec.ts) ran five warm reloads per condition against the local production build on Windows with Chrome 159.0.8154.107. Entry starts at navigation to /ambulance, includes automated start, and ends after the first question is enabled, the scene image decodes and two animation frames pass. Feedback measures question click to updated caption plus two frames. These are rendering proxies. Each attempt was discarded through the UI before the next sample.
+
+| Conditions | Entry median (range), ms | Feedback median (range), ms |
+|---|---:|---:|
+| Desktop 1366 × 900, unthrottled | 136 (120–138) | 30 (30–30) |
+| Emulated 390 × 844, 4× CPU slowdown, 100 ms latency, 4 Mbps down / 1 Mbps up | 442 (420–560) | 42 (40–42) |
+
+All local samples fell below 3 s entry and 200 ms feedback. Cold starts, the landing journey and representative physical device performance are outside these measurements.
+
+4. **Pilot preparation.** The internal automated walkthrough exercised the five [script](../M3A_USABILITY.md) task groups from asking a question through retry. It checks interface behavior only. Comprehension, confusion and independent completion require consenting participants and separate authorization. No recruitment occurred.
+
+Local automated checks are complete. Keep manual verification open for screen reader speech and representative device/network measurements. Clinical review remains a separate release gate.
