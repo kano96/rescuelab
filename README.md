@@ -47,6 +47,12 @@ Open [localhost](http://127.0.0.1:3189). Choose **Try a scenario** to read the a
 
 No environment variables, AWS credentials, database or provider setup are needed for this exercise. Fonts and illustrations are bundled locally. The browser can inspect the synthetic rules and scoring. Keep clinical drafts and private review materials outside the public repository.
 
+## Practice and review
+
+The orientation shows the latest scripted reply over the scene. On supported wider screens choose **Full screen**. On mobile use the bottom shortcuts to jump between sections. The progress bar tracks elapsed practice time.
+
+In **Session debrief**, select a timeline row, use the arrow buttons or move the slider. Filter by interview, equipment, notes or session events. Each selection replays the original commands through the event number shown beside the timestamp, including earlier actions hidden by the filter. Two actions within a second can have different event numbers. Equipment labels describe the simulator only. **Try again** clears the previous attempt.
+
 ## Virtual sensor demo
 
 In the [ambulance](http://127.0.0.1:3189/ambulance), select a channel, choose **Connect sensor**, then **Test measurement**. The equipment panel displays the same abstract geometric patterns on all five channels. Motion stops on pause and stays off with reduced motion. The four-second practice timer is an interface demonstration. No patient waveform, numerical reading, normal range or interpretation is generated.

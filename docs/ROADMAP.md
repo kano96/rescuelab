@@ -61,13 +61,33 @@ The owner authorized these four technical checks. See the [rehearsal instruction
 | 3 | Separate equipment status from the availability of approved observations in the display contract. | Test disconnected, testing, lost signal and completed states. With no authorized observation, every state keeps the reading unavailable. A completed equipment test never supplies a patient value. |
 | 4 | Rehearse a private review handoff with the [blank worksheet](CLINICAL_REVIEW_TEMPLATE.md). Bind the content hash to engine, model, rubric and trace versions in a proposed review record. | With abstract inputs, show that changing any reviewed component invalidates the prior decision. Check that drafts, reviewer identities and private records stay outside browser assets. |
 
-Stop before defining clinical behavior. The next meeting should establish reviewer qualifications, intended learners, jurisdiction, available references and one agreed case. No clinical content, real patient data or publication is authorized by this plan.
+The owner subsequently authorized an interview draft for local development only. [5c7bf64](https://github.com/kano96/rescuelab/commit/5c7bf64e43b5be564c6f4ca7f7e071f353466af3) contains the technical integration. The private interview stays outside Git and production. Patient behavior, grading and publication remain pending review.
 
 ### M2B — Clinical integration (T08)
 
 Begin clinical work after reviewer confirmation and agreement on the first case. Respiratory distress/asthma remains a candidate. For each path, obtain the starting observations, permitted actions, timing, expected changes, terminal reason, accepted alternatives and scoring evidence. Link every clinical claim to an edition and section. Run the baseline, adverse and alternative traces and compare with reviewer expectations. Record approval of the exact version and content hash privately, including review date, limitations and consent for any public attribution. Changes to clinical logic require renewed approval.
 
 **Schedule decision.** If no reviewer is confirmed by Dec 21, flag the Dec 25–30 target as at risk. Continue only authorized, non-clinical preparation. M2 stays open until T08 passes. Do not substitute the radio exercise or an empty patient interface for a reviewed case.
+
+### M2B exit and M3 preparation
+
+**Status on Dec 18.** Technical preparation is complete. T08 remains open. The private interview is a question workshop. It cannot serve as an approved scenario or supply monitor readings. Keep credentials, reviewer records and draft content outside Git.
+
+| M2B exit requirement | Evidence needed |
+|---|---|
+| Confirm reviewer and agree on one case | Private record of qualifications, availability, scope, learner level, jurisdiction and selected case. Use the [worksheet](CLINICAL_REVIEW_TEMPLATE.md). |
+| Specify the case and rubric | Reviewer-supplied sources by edition and section, patient responses, observations and units, disclosure rules, permitted actions, timing, transitions, outcomes, accepted alternatives and event-based criteria. |
+| Implement and verify the case locally | Connect the reviewed model to the engine, interview, monitor and debrief. Compare baseline, adverse and alternative runs with independent reviewer expectations. Resolve every discrepancy and validate replay. |
+| Record approval | Sign off the exact case and trace hashes and component versions privately. Recheck eligibility after any revision. Record a redacted result in the evidence log. |
+
+**M3A — Local experience while recruiting.** The owner authorized work on the non-clinical orientation and unscored review. See the [evidence log](evidence/LOG.md) for completed checks. Keep the clinical case count at zero until sign-off.
+
+1. T09–T11. Rehearse the complete guest path with keyboard, mobile, reduced motion and both themes. Test unavailable inputs, interrupted sessions and retry. Make source notes, learner actions and equipment status visually distinct.
+2. T10. Improve debrief navigation so a learner can locate an action by time and inspect its event reference. Use neutral labels and avoid clinical scoring.
+3. Verify [PRD performance targets](PRD.md) for cached entry and action feedback. Record device, network and timings. Keep local measurements separate from representative device results.
+4. Use the [anonymous usability script](M3A_USABILITY.md) with consenting adults and synthetic content only after authorization. Document points of confusion and task completion only after actual sessions. No recruitment or external sharing is implied.
+
+**M3 completion.** After T08 passes, connect the eligible case selection to the guest journey and test exclusion of missing, withdrawn and stale approvals. Verify one approved case from briefing through retry on a separately authorized preview (T05). Local checks can proceed without AWS. T05 is deferred and is not a prerequisite for local T08 sign-off.
 
 ## Prioritized implementation backlog
 

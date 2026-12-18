@@ -13,15 +13,8 @@ import {
   Wind,
 } from "lucide-react";
 import { channels, testSeconds, type Orientation } from "../engine/ambulance";
-import { projectDemoChannel } from "./monitorDisplay";
+import { projectDemoChannel, sensorLabels as labels } from "./monitorDisplay";
 const icons = [HeartPulse, Droplets, Wind, Gauge, Thermometer];
-const labels = {
-  offline: "Disconnected",
-  connected: "Connected",
-  testing: "Testing",
-  complete: "Test complete",
-  lost: "Signal lost",
-};
 type Props = {
   state: Orientation;
   send: (action: Orientation["events"][number]["action"]) => void;
@@ -35,7 +28,12 @@ export function DemoMonitor({ state, send }: Props) {
   const testing = status === "testing";
   const current = channels.find(([id]) => id === selected)!;
   return (
-    <section className="mmonitor" aria-label="Demo monitor">
+    <section
+      id="equipment"
+      tabIndex={-1}
+      className="mmonitor"
+      aria-label="Demo monitor"
+    >
       <h2>
         <Activity />
         Patient monitor <span>Equipment demo</span>

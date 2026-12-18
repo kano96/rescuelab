@@ -1,6 +1,50 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ambulance as a } from "../src/engine/ambulance";
+import { stateAt, groupOf } from "../src/features/reviewEvents";
+
+test("Debrief reconstructs same-second event boundaries without leaking later observations", () => {
+  let s = a.initial();
+  for (const action of [
+    "start",
+    "name",
+    "connect",
+    "measure",
+    "tick",
+    "readings",
+    "disconnect",
+    "end",
+  ]) {
+    const result = a.transition(s, {
+      action,
+      key: "event-" + s.events.length,
+      ...(action === "tick" ? { seconds: testSeconds } : {}),
+    });
+    assert.ok(result.ok, result.message);
+    s = result.state;
+  }
+  const before = a.snapshot(s);
+  assert.deepEqual(a.visibleEvents(s).map(groupOf), [
+    "Session",
+    "Interview",
+    "Equipment",
+    "Equipment",
+    "Equipment",
+    "Notes",
+    "Equipment",
+    "Session",
+  ]);
+  assert.equal(stateAt(a, s, 2).sensors.hr, "offline");
+  assert.equal(stateAt(a, s, 3).sensors.hr, "connected");
+  assert.equal(stateAt(a, s, 4).sensors.hr, "testing");
+  assert.equal(stateAt(a, s, 5).sensors.hr, "complete");
+  assert.equal(stateAt(a, s, 5).seen.includes("readings"), false);
+  assert.equal(stateAt(a, s, 6).seen.includes("readings"), true);
+  assert.equal(stateAt(a, s, 7).sensors.hr, "offline");
+  assert.deepEqual(stateAt(a, s, 8), s);
+  for (const seq of [0, 1.5, 9]) assert.throws(() => stateAt(a, s, seq));
+  assert.deepEqual(a.snapshot(s), before);
+});
 import {
   channels,
   testSeconds,

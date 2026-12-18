@@ -77,6 +77,10 @@ Use original or licensed fictional patient imagery and neutral ambulance/clinica
 
 ## Debrief hierarchy
 
+M3A local practice is unscored. The patient scene repeats the latest scripted reply or the selected draft question. Keep literature notes separate from patient speech. The desktop workspace pairs the scene with the interview and places equipment above its log. Mobile shortcuts move focus to each section. Full screen is optional on supported wider displays.
+
+The ambulance debrief groups events by interview, equipment, notes and session. The slider steps through visible events in the current filter. The event number is the original sequence number, including any earlier hidden clock commands. Reconstruct the state through that command before showing equipment and notes. Do not display future observations. Use source labels for private draft material.
+
 First show case-completion status and deterministic rubric, then a time-ordered evidence path with select relevant state snapshots; then missed objectives, actionable learning notes and references. Keep uncertainty explicit. Never label learner as clinically competent based on an attempt.
 
 ## Quality checklist

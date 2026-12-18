@@ -1,5 +1,120 @@
 import { test, expect } from "@playwright/test";
 
+for (const width of [360, 1366])
+  test(
+    "Interactive review and practice shortcuts " + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 850 });
+      const button = (name: string) =>
+        page.getByRole("button", { name, exact: true });
+      await page.goto("/ambulance", { waitUntil: "networkidle" });
+      await page.reload({ waitUntil: "networkidle" });
+      const now = () => page.evaluate(() => performance.now());
+      const start = await now();
+      await button("Start simulation").click();
+      await expect(button("What should I call you?")).toBeEnabled();
+      console.log(
+        width,
+        "local warm start ms",
+        Math.round((await now()) - start),
+      );
+      if (
+        width > 800 &&
+        (await page.evaluate(() => document.fullscreenEnabled))
+      ) {
+        await button("Full screen").click();
+        await button("Exit full screen").click();
+      }
+      // Measure from the actual click, excluding locator waits and scrolling.
+      await page.evaluate(() => {
+        document.addEventListener(
+          "click",
+          () => {
+            performance.mark("interview-start");
+            const observer = new MutationObserver(() => {
+              if (
+                !document
+                  .querySelector(".sceneCaption")
+                  ?.textContent?.includes("Mateo")
+              )
+                return;
+              performance.measure("interview-feedback", "interview-start");
+              observer.disconnect();
+            });
+            observer.observe(document.body, {
+              subtree: true,
+              childList: true,
+              characterData: true,
+            });
+          },
+          { once: true, capture: true },
+        );
+      });
+      await button("What should I call you?").click();
+      await expect(page.locator(".sceneCaption")).toContainText("Mateo");
+      console.log(
+        width,
+        "click to updated caption ms",
+        await page.evaluate(() =>
+          Math.round(
+            performance.getEntriesByName("interview-feedback")[0].duration,
+          ),
+        ),
+      );
+      if (width === 360) {
+        await button("Jump to Monitor").click();
+        await expect(page.locator("#equipment")).toBeFocused();
+      }
+      await button("Connect sensor").click();
+      await button("Disconnect").click();
+      await button("Observations").click();
+      await button("Monitor shows no readings").click();
+      await button("End").click();
+      await button("View debrief").click();
+      const detail = page.locator(".reviewDetail");
+      await button("Filter Equipment").click();
+      await expect(page.getByRole("listitem")).toHaveCount(2);
+      await expect(detail.getByText("Connected", { exact: true })).toHaveCount(
+        1,
+      );
+      await expect(detail).toContainText("No observations recorded yet");
+      await page.getByRole("slider").press("ArrowRight");
+      await expect(
+        detail.getByText("Disconnected", { exact: true }),
+      ).toHaveCount(5);
+      await button("Previous event").click();
+      await expect(detail.getByText("Connected", { exact: true })).toHaveCount(
+        1,
+      );
+      await button("Next event").click();
+      await expect(button("Next event")).toBeDisabled();
+      await button("Filter Notes").click();
+      await expect(detail).toContainText("Monitor shows no readings");
+      await button("Filter All").click();
+      await page.getByRole("listitem").nth(1).getByRole("button").click();
+      await expect(detail).toContainText("Mateo");
+      await expect(detail).toContainText("No observations recorded yet");
+      const overflow = await page.evaluate(() =>
+        Array.from(document.querySelectorAll("main *"))
+          .filter((el) => el.getBoundingClientRect().right > innerWidth)
+          .map((el) => [
+            el.tagName,
+            el.className,
+            el.getBoundingClientRect().right,
+          ]),
+      );
+      expect(overflow).toEqual([]);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await button("Try again").click();
+      await expect(page.locator(".sceneCaption")).not.toContainText("Mateo");
+      await expect(button("Connect sensor")).toBeEnabled();
+    },
+  );
+
 test("Production keeps local interview drafts unavailable", async ({
   page,
   request,

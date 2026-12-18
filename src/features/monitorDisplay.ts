@@ -25,3 +25,10 @@ export function projectDemoChannel(
     },
   };
 }
+export const sensorLabels = {
+  offline: "Disconnected",
+  connected: "Connected",
+  testing: "Testing",
+  complete: "Test complete",
+  lost: "Signal lost",
+};

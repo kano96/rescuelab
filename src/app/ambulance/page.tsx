@@ -11,6 +11,8 @@ import {
   Clock3,
   MessageCircle,
   Moon,
+  Maximize,
+  Minimize,
   Pause,
   Play,
   Plus,
@@ -34,10 +36,9 @@ import Link from "next/link";
 import "../medical.css";
 
 import { DemoMonitor } from "../../features/DemoMonitor";
-const clock = (seconds: number) =>
-  [Math.floor(seconds / 60), seconds % 60]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":");
+import { SessionReview } from "../../features/SessionReview";
+import { clock, groupOf } from "../../features/reviewEvents";
+import "./practice.css";
 function Scene() {
   return (
     <Image
@@ -47,6 +48,56 @@ function Scene() {
       sizes="(max-width: 800px) 100vw, 60vw"
       alt="Fictional adult patient on a stretcher inside an ambulance"
     />
+  );
+}
+function Fullscreen() {
+  const [mode, setMode] = useState<"hidden" | "window" | "full">("hidden");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () =>
+      setMode(
+        document.fullscreenEnabled
+          ? document.fullscreenElement
+            ? "full"
+            : "window"
+          : "hidden",
+      );
+    const initial = requestAnimationFrame(sync);
+    document.addEventListener("fullscreenchange", sync);
+    return () => {
+      cancelAnimationFrame(initial);
+      document.removeEventListener("fullscreenchange", sync);
+      if (document.fullscreenElement === root)
+        void document.exitFullscreen().catch(() => {});
+    };
+  }, []);
+  if (mode === "hidden") return null;
+  const title = mode === "full" ? "Exit full screen" : "Full screen";
+  return (
+    <>
+      <button
+        className="immersiveButton"
+        title={title}
+        aria-label={title}
+        onClick={async () => {
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+            setFailed(false);
+          } catch {
+            setFailed(true);
+          }
+        }}
+      >
+        {mode === "full" ? <Minimize size={18} /> : <Maximize size={18} />}
+      </button>
+      {failed && (
+        <div role="alert" className="fullError">
+          Full screen unavailable. Continue in this window.
+        </div>
+      )}
+    </>
   );
 }
 export default function Home() {
@@ -122,6 +173,10 @@ function Workspace({
     paused = phase === "paused",
     live = phase === "running";
   const events = runtime.visibleEvents(state);
+  const latestQuestion = events.findLast((e) => groupOf(e) === "Interview");
+  const reply = prompts.find(([id]) => id === latestQuestion?.action)?.[2];
+  const asked = events.filter((e) => groupOf(e) === "Interview").length;
+  const recorded = events.filter((e) => groupOf(e) === "Notes").length;
   useEffect(() => {
     document.querySelector("h1")?.focus();
     window.scrollTo(0, 0);
@@ -137,18 +192,21 @@ function Workspace({
     open(null);
   }
   const log = (
-    <section className="mlog">
+    <section id="history" tabIndex={-1} className="mlog">
       <h2>
         <ClipboardList />
         Session log
       </h2>
       <ol tabIndex={0} aria-label="Session log">
-        {(done ? events : events.slice().reverse()).map((e) => (
-          <li key={e.key}>
-            <time>{clock(e.time)}</time>
-            {e.message}
-          </li>
-        ))}
+        {events
+          .slice()
+          .reverse()
+          .map((e) => (
+            <li key={e.key}>
+              <time>{clock(e.time)}</time>
+              {e.message}
+            </li>
+          ))}
       </ol>
     </section>
   );
@@ -180,6 +238,7 @@ function Workspace({
                 <Clock3 size={17} />
                 {clock(state.time)}
               </b>
+              <Fullscreen />
               <button
                 title={themeAction}
                 aria-label={themeAction}
@@ -304,7 +363,10 @@ function Workspace({
           </>
         ) : done ? (
           <div className="mreview">
-            <div className="mkicker">Unscored · {clock(state.time)}</div>
+            <div className="mkicker">
+              {draft?.title ?? "Patient orientation"} · Unscored ·{" "}
+              {clock(state.time)}
+            </div>
             <h1 tabIndex={-1}>Session debrief</h1>
             <p>
               {state.reason === "timeout"
@@ -312,9 +374,10 @@ function Workspace({
                 : state.reason === "limit"
                   ? "Session limit reached. "
                   : ""}
-              Review your interactions in chronological order. No clinical
-              assessment was made.
+              Select an event to see the equipment and notes at that moment. No
+              clinical assessment was made.
             </p>
+            <SessionReview state={state} runtime={runtime} draft={draft} />
             {draft && (
               <section>
                 <h2>Reflection</h2>
@@ -325,7 +388,6 @@ function Workspace({
                 </a>
               </section>
             )}
-            {log}
             <div className="mcontrols">
               <button className="mcta" onClick={() => restart(true)}>
                 <RotateCcw size={18} />
@@ -340,117 +402,182 @@ function Workspace({
               <h1 tabIndex={-1}>{draft?.title ?? "Patient orientation"}</h1>
               <span>Practice only · Clinical review pending</span>
             </div>
+            <div className="practiceTime" aria-hidden="true">
+              <div
+                style={{ width: (state.time / runtime.duration) * 100 + "%" }}
+              />
+            </div>
             <div className="mgrid">
-              <div className="mphoto">
-                <Scene />
-                <span>
-                  <Ambulance size={18} /> Unit 01
-                </span>
-                <button aria-label="Expand scene" onClick={() => open("scene")}>
-                  <Scan />
-                </button>
-              </div>
-              <DemoMonitor state={state} send={send} />
-              <section className="mwork">
-                <div className="mtabs">
-                  {(["Interview", "Observations"] as const).map((t) => (
-                    <button
-                      key={t}
-                      aria-pressed={tab === t}
-                      onClick={() => select(t)}
-                    >
-                      {t === "Interview" ? (
-                        <MessageCircle size={18} />
-                      ) : (
-                        <ClipboardList size={18} />
-                      )}
-                      {t}
-                    </button>
-                  ))}
+              <div className="station">
+                <div className="mphoto" id="scene" tabIndex={-1}>
+                  <Scene />
+                  <span>
+                    <Ambulance size={18} /> Unit 01
+                  </span>
+                  <button
+                    aria-label="Expand scene"
+                    onClick={() => open("scene")}
+                  >
+                    <Scan />
+                  </button>
+                  <div className="sceneCaption" aria-hidden="true">
+                    <b>
+                      {draft
+                        ? "Interview workshop"
+                        : reply
+                          ? "Virtual patient · Scripted"
+                          : "Virtual patient"}
+                    </b>
+                    <div>
+                      {draft
+                        ? (latestQuestion?.message.replace(
+                            /^Interview • /,
+                            "",
+                          ) ?? "Choose a topic to explore the source notes.")
+                        : (reply ?? "Start a conversation below.")}
+                    </div>
+                  </div>
                 </div>
-                {tab === "Interview"
-                  ? draft
-                    ? draft.topics.map(
-                        ([question, context, follow, source], i) => {
-                          const id = topicId(i);
-                          const asked = seen.includes(id);
-                          return (
-                            <div key={id}>
-                              <button
-                                aria-disabled={asked || !live}
-                                onClick={() => live && !asked && send(id)}
-                              >
-                                {question}
-                                {asked ? <Check /> : <ChevronRight />}
-                              </button>
-                              {asked && (
-                                <article className="sourceNote">
-                                  <b>Source note</b>
-                                  <p>{context}</p>
-                                  <b>Follow-up question</b>
-                                  <p>{follow}</p>
-                                  <a
-                                    href={draft.source}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    NHLBI · {source} ↗
-                                  </a>
-                                </article>
-                              )}
-                            </div>
-                          );
-                        },
-                      )
-                    : prompts.map(([id, label, reply]) => (
-                        <div key={id}>
-                          <button
-                            aria-disabled={!live || seen.includes(id)}
-                            onClick={() =>
-                              live && !seen.includes(id) && send(id)
-                            }
-                          >
-                            {label}
-                            {seen.includes(id) ? <Check /> : <ChevronRight />}
-                          </button>
-                          {seen.includes(id) && <p>“{reply}”</p>}
-                        </div>
-                      ))
-                  : notes
-                      .filter(([id]) => !draft || id !== "preference")
-                      .map(([id, label, condition]) => {
-                        const enabled = available(seen, condition);
-                        return (
+                <section id="conversation" tabIndex={-1} className="mwork">
+                  <div className="mtabs">
+                    {(["Interview", "Observations"] as const).map((t) => (
+                      <button
+                        key={t}
+                        aria-pressed={tab === t}
+                        onClick={() => select(t)}
+                      >
+                        {t === "Interview" ? (
+                          <MessageCircle size={18} />
+                        ) : (
+                          <ClipboardList size={18} />
+                        )}
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="actionSummary">
+                    {tab === "Interview"
+                      ? asked +
+                        " of " +
+                        (draft?.topics.length ?? prompts.length) +
+                        " questions explored"
+                      : recorded + " observations recorded"}
+                  </div>
+                  {tab === "Interview"
+                    ? draft
+                      ? draft.topics.map(
+                          ([question, context, follow, source], i) => {
+                            const id = topicId(i);
+                            const asked = seen.includes(id);
+                            return (
+                              <div key={id}>
+                                <button
+                                  aria-disabled={asked || !live}
+                                  onClick={() => live && !asked && send(id)}
+                                >
+                                  {question}
+                                  {asked ? <Check /> : <ChevronRight />}
+                                </button>
+                                {asked && (
+                                  <article className="sourceNote">
+                                    <b>Source note</b>
+                                    <p>{context}</p>
+                                    <b>Follow-up question</b>
+                                    <p>{follow}</p>
+                                    <a
+                                      href={draft.source}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      NHLBI · {source} ↗
+                                    </a>
+                                  </article>
+                                )}
+                              </div>
+                            );
+                          },
+                        )
+                      : prompts.map(([id, label, reply]) => (
                           <div key={id}>
                             <button
-                              aria-disabled={
-                                !live || seen.includes(id) || !enabled
-                              }
-                              aria-describedby={
-                                enabled ? undefined : id + "-hint"
-                              }
+                              aria-disabled={!live || seen.includes(id)}
                               onClick={() =>
-                                live &&
-                                enabled &&
-                                !seen.includes(id) &&
-                                send(id)
+                                live && !seen.includes(id) && send(id)
                               }
                             >
                               {label}
-                              {seen.includes(id) ? <Check /> : <Plus />}
+                              {seen.includes(id) ? <Check /> : <ChevronRight />}
                             </button>
-                            {!enabled && (
-                              <small id={id + "-hint"}>
-                                {condition === "inspect"
-                                  ? "Inspect a monitor channel first."
-                                  : "Ask about explanations first."}
-                              </small>
-                            )}
+                            {seen.includes(id) && <p>“{reply}”</p>}
                           </div>
-                        );
-                      })}
-              </section>
-              {log}
+                        ))
+                    : notes
+                        .filter(([id]) => !draft || id !== "preference")
+                        .map(([id, label, condition]) => {
+                          const enabled = available(seen, condition);
+                          return (
+                            <div key={id}>
+                              <button
+                                aria-disabled={
+                                  !live || seen.includes(id) || !enabled
+                                }
+                                aria-describedby={
+                                  enabled ? undefined : id + "-hint"
+                                }
+                                onClick={() =>
+                                  live &&
+                                  enabled &&
+                                  !seen.includes(id) &&
+                                  send(id)
+                                }
+                              >
+                                {label}
+                                {seen.includes(id) ? <Check /> : <Plus />}
+                              </button>
+                              {!enabled && (
+                                <small id={id + "-hint"}>
+                                  {condition === "inspect"
+                                    ? "Inspect a monitor channel first."
+                                    : "Ask about explanations first."}
+                                </small>
+                              )}
+                            </div>
+                          );
+                        })}
+                </section>
+              </div>
+              <div className="station">
+                <DemoMonitor state={state} send={send} />
+                {log}
+              </div>
+            </div>
+            <div
+              className="quickJump"
+              role="group"
+              aria-label="Practice shortcuts"
+            >
+              {(
+                [
+                  ["scene", "Scene", Ambulance],
+                  ["conversation", "Interview", MessageCircle],
+                  ["equipment", "Monitor", Activity],
+                  ["history", "Log", ClipboardList],
+                ] as const
+              ).map(([id, title, Icon]) => (
+                <button
+                  key={id}
+                  aria-label={"Jump to " + title}
+                  onClick={() => {
+                    if (id === "conversation") select("Interview");
+                    const section = document.getElementById(id);
+                    section?.focus({ preventScroll: true });
+                    section?.scrollIntoView({ block: "start" });
+                  }}
+                >
+                  <Icon size={18} />
+                  {title}
+                </button>
+              ))}
             </div>
             <div role="status" className="msr">
               {receipt.message}

@@ -247,9 +247,26 @@ The owner requested exploratory work before reviewer recruitment is complete. An
 
 ## 2026-12-18 — Local preliminary interview integration
 
+The technical integration was committed as [5c7bf64](https://github.com/kano96/rescuelab/commit/5c7bf64e43b5be564c6f4ca7f7e071f353466af3). GitHub main was verified at push time. The seven committed files excluded the private draft and its local pointer. The checks below describe the implementation run.
+
 The owner authorized an unvalidated interview in the local ambulance workspace only. The development-only loader requires a same-origin request on the loopback development port. The source JSON stays outside the repository. Git ignores the local path pointer. A separate checkpoint keyed by content hash holds commands without the interview text. Clinical validation is pending. No grading, patient findings or treatment simulation have been added.
 
 - Manually exercised the development workflow with Chrome automation at 360 and 1366 px. Checked six topics, source notes, reload and resume, theme switching, chronological log, reflection and retry.
 - 23 unit tests and 14 production-mode browser tests passed. The production endpoint returned 404 and the selector remained absent. ESLint, TypeScript and local production build passed.
 - Checked 240 public and production output files for the draft title, questions, reflection, context and source URLs. No matches. This targeted check does not replace release review.
-- No commit, push, deployment or AWS calls. T08 remains open.
+- No deployment or AWS calls. T08 remains open.
+
+### M2B to M3 readiness review
+
+HEAD and the local origin/main reference both matched 5c7bf64 before these documentation edits. Reran the 23 unit tests with zero failures. The earlier 14 browser tests were not rerun during this review.
+
+The local interview records selected questions and displays source notes. It does not establish patient findings. The [monitor adapter](../../src/features/monitorDisplay.ts) always returns an unavailable observation. The [comparison runner](../../scripts/radio-review.ts) executes Signal Ridge, and the [approval selector](../../src/scenarios/review.ts) is still offline. None of these checks constitutes clinical approval. Zero cases approved. See the [handoff checklist](../ROADMAP.md#m2b-exit-and-m3-preparation) for dependencies and proposed local work. This review changed documentation only, with no deployment or AWS access.
+
+## 2026-12-18 — M3A local guest practice and interactive review
+
+Owner authorized local experience work in parallel with reviewer recruitment. Changes follow 5c7bf64. The [debrief](../../src/features/SessionReview.tsx) uses [command replay](../../src/features/reviewEvents.ts) at the selected event. Filters change navigation only. The first mobile run exposed horizontal overflow from a shared two-column definition list. A scoped single-column layout resolved it.
+
+- 24 unit tests passed, including same-second equipment changes, future-note isolation and immutable replay. TypeScript, ESLint, build and diff checks passed. The existing marker check reported no known review markers in 55 browser assets and prerendered files.
+- All 16 Chrome cases individually reported success after the layout fix. The sandbox runner stalled during server shutdown and was interrupted after those results. A full rerun completed normally with 16 passes in 32.2 seconds. Covered 320 px keyboard and zoom checks, 360 and 1366 px debrief navigation, filters, slider, notes, sensor history, retry and the guest journey at 768 px. No extra screenshot review was completed.
+- One local Chrome run on loopback after a warm reload measured 78 ms at 360 px and 74 ms at 1366 px from the start-button automation to an enabled question. Click to caption DOM mutation took 2 ms at both widths. These samples exclude page load and do not measure completed paint or real device and network performance.
+- [Usability protocol](../M3A_USABILITY.md) prepared. No participants or representative device results. No private draft text added, clinical findings, scoring, external publication, AWS calls or deployment. T08 and authorized preview verification remain open.

@@ -1,0 +1,280 @@
+.station {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+.labmed .mbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.station .mphoto {
+  aspect-ratio: 1.85;
+}
+.station .mphoto span,
+.station .mphoto button {
+  top: 14px;
+  bottom: auto;
+}
+.sceneCaption {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #071b2ad9 43%, #071b2af5);
+  padding: 54px 24px 20px;
+  color: white;
+  font: 600 19px/1.35 var(--sans);
+  pointer-events: none;
+}
+.sceneCaption b {
+  color: #8bf1de;
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.actionSummary {
+  color: var(--secondary);
+  font-size: 14px;
+  padding: 10px 0;
+}
+.practiceTime {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--border);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.practiceTime div {
+  height: 100%;
+  background: var(--accent);
+}
+.mgrid [tabindex="-1"] {
+  scroll-margin-top: 86px;
+}
+.mgrid [tabindex="-1"]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.quickJump {
+  display: none;
+}
+.med .mreview {
+  max-width: 1080px;
+  margin: 34px auto;
+}
+.mreview > p {
+  max-width: 72ch;
+}
+.reviewColumns {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  gap: 20px;
+  align-items: start;
+}
+.reviewBoard section {
+  margin: 0;
+  min-width: 0;
+}
+.reviewBoard {
+  margin: 22px 0;
+}
+.reviewFilters,
+.reviewStep,
+.reviewMoment b,
+.reviewDetail dl div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reviewFilters {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.reviewFilters button,
+.reviewStep button {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 12px;
+  min-height: 44px;
+}
+.reviewFilters button[aria-pressed="true"],
+.reviewStep button:enabled:hover,
+.reviewFilters button:enabled:hover {
+  background: var(--teal);
+  color: white;
+}
+.reviewFilters span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.reviewList ol {
+  list-style: none;
+  margin-top: 16px;
+  padding: 4px;
+  max-height: 440px;
+  overflow: auto;
+}
+.reviewList button {
+  display: grid;
+  grid-template-columns: 44px 20px 1fr;
+  align-items: start;
+  text-align: left;
+  width: 100%;
+  padding: 14px 10px;
+  gap: 10px;
+  border-radius: 10px;
+  line-height: 1.4;
+  font-size: 15px;
+  scroll-margin-block: 8px;
+}
+.reviewList button span {
+  overflow-wrap: anywhere;
+}
+.reviewList button[aria-current],
+.reviewList button:hover {
+  background: #e3f4f0;
+  color: #09554e;
+}
+.reviewList button[aria-current] {
+  box-shadow: inset 3px 0 var(--teal);
+}
+.reviewList time {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: var(--muted);
+}
+.reviewList svg {
+  color: var(--teal);
+}
+.reviewStep,
+.reviewDetail dl div {
+  justify-content: space-between;
+}
+.reviewStep label {
+  font-weight: 600;
+  font-size: 15px;
+}
+.reviewDetail input {
+  width: 100%;
+  margin: 5px 0;
+  min-height: 36px;
+  cursor: pointer;
+  accent-color: var(--teal);
+}
+.reviewMoment {
+  background: #112e3c;
+  border-radius: 14px;
+  padding: 18px;
+  color: #8df1de;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.reviewMoment b {
+  font-size: 14px;
+}
+.mreview .reviewMoment p {
+  color: white;
+  margin: 8px 0 0;
+}
+.reviewDetail dl {
+  display: block;
+  padding-top: 0;
+  margin-top: 12px;
+}
+.reviewDetail dl div {
+  font-size: 15px;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0;
+}
+.reviewDetail dd {
+  font-weight: 600;
+  color: var(--teal);
+  text-align: right;
+}
+.reviewDetail small {
+  display: block;
+  color: var(--muted);
+  margin: 10px 0 20px;
+}
+.mreview .reviewDetail > p {
+  font-size: 16px;
+}
+@container medical (max-width:800px) {
+  .station .mphoto {
+    aspect-ratio: 1.6;
+  }
+  .sceneCaption {
+    padding: 42px 14px 12px;
+    font-size: 15px;
+  }
+  .sceneCaption b {
+    font-size: 11px;
+  }
+  .station .mphoto span,
+  .station .mphoto button {
+    top: 9px;
+    padding: 7px 10px;
+  }
+  .quickJump {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 -5px 20px #10243512;
+    border-radius: 16px;
+    padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
+    margin-top: 12px;
+  }
+  .quickJump button {
+    flex-direction: column;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--accent);
+    gap: 3px;
+    min-height: 50px;
+  }
+  .reviewColumns {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .reviewBoard section {
+    padding: 14px;
+  }
+  .reviewList ol {
+    max-height: 180px;
+    margin-top: 8px;
+  }
+  .reviewList button {
+    gap: 5px;
+    padding: 10px 6px;
+    font-size: 14px;
+  }
+  .reviewFilters button {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+  .mreview h1 {
+    font-size: 32px;
+  }
+  .med .mreview .mcontrols {
+    flex-wrap: wrap;
+  }
+}
+.fullError {
+  position: absolute;
+  right: 5%;
+  top: 100%;
+  background: var(--surface);
+  padding: 10px;
+  border: 1px solid var(--border);
+}
+@container medical (max-width:480px) {
+  .med .mbar .immersiveButton {
+    display: none;
+  }
+}

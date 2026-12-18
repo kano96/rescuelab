@@ -40,6 +40,10 @@ for (const dark of [false, true]) {
       await press("Escape");
       await expect(button("Expand scene")).toBeFocused();
       await press("Tab");
+      await expect(button("Interview")).toBeFocused();
+      await press("Tab");
+      await expect(button("Observations")).toBeFocused();
+      for (let i = 0; i < 4; i++) await press("Tab");
       const heart = button("Inspect Heart rate");
       await expect(heart).toBeFocused();
       await expect(heart).toHaveAccessibleDescription(
