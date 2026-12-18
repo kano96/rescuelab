@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ambulance as a } from "../src/engine/ambulance";
+import { channels, testSeconds } from "../src/engine/ambulance";
+
 import { radio, evaluate } from "../src/engine/radio";
 import { checkpoint } from "../src/lib/session";
 import {
@@ -9,6 +11,62 @@ import {
   selectPracticeCases,
 } from "../src/scenarios/review";
 
+test("Equipment demo keeps five virtual connections independent and replays tests without readings", () => {
+  let s = a.initial();
+  function run(action: string, seconds?: number) {
+    const result = a.transition(s, {
+      action,
+      seconds,
+      key: "demo-" + s.events.length,
+    });
+    assert.ok(result.ok, result.message);
+    s = result.state;
+  }
+  function blocked(action: string) {
+    assert.equal(a.transition(s, { action, key: "blocked" }).ok, false);
+  }
+  run("start");
+  blocked("measure");
+  blocked("lose-signal");
+  for (const [id] of channels) {
+    run(id);
+    run("connect");
+    blocked("connect");
+    run("measure");
+    blocked("measure");
+    blocked("temp");
+    run("tick", 1);
+    run("pause");
+    blocked("tick");
+    blocked("disconnect");
+    run("resume");
+    run("lose-signal");
+    assert.equal(s.sensors[id], "lost");
+    blocked("measure");
+    run("connect");
+    run("measure");
+    run("tick", testSeconds);
+    assert.equal(s.sensors[id], "complete");
+    assert.equal(s.remaining, 0);
+  }
+  assert.deepEqual(Object.values(s.sensors), Array(5).fill("complete"));
+  run("measure");
+  run("disconnect");
+  run("tick", testSeconds);
+  assert.equal(s.sensors.temp, "offline");
+  assert.equal(
+    a.visibleEvents(s).filter((e) => e.message.includes("Test complete"))
+      .length,
+    5,
+  );
+  assert.equal(
+    a.transition(s, { action: "connect", key: "bad", value: 1 }).ok,
+    false,
+  );
+  run("end");
+  assert.deepEqual(a.replay(a.snapshot(s)), s);
+  assert.equal(a.snapshot(s).rubric, null);
+});
 test("M1 schema 1 commands retain score and original event evidence", () => {
   const trace = {
     scenario: "signal-ridge",

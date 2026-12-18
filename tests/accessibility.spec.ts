@@ -42,7 +42,9 @@ for (const dark of [false, true]) {
       await press("Tab");
       const heart = button("Inspect Heart rate");
       await expect(heart).toBeFocused();
-      await expect(heart).toHaveAccessibleDescription("Not measured bpm");
+      await expect(heart).toHaveAccessibleDescription(
+        "Disconnected · Not measured bpm",
+      );
       await press("Enter");
       await expect(heart).toBeFocused();
       await expect(heart).toBeDisabled();

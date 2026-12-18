@@ -47,6 +47,12 @@ Open [localhost](http://127.0.0.1:3189). Choose **Try a scenario** to read the a
 
 No environment variables, AWS credentials, database or provider setup are needed for this exercise. Fonts and illustrations are bundled locally. The browser can inspect the synthetic rules and scoring. Keep clinical drafts and private review materials outside the public repository.
 
+## Virtual sensor demo
+
+In the [ambulance](http://127.0.0.1:3189/ambulance), select a channel, choose **Connect sensor**, then **Test measurement**. The equipment panel displays the same abstract geometric patterns on all five channels. Motion stops on pause and stays off with reduced motion. The four-second practice timer is an interface demonstration. No patient waveform, numerical reading, normal range or interpretation is generated.
+
+Choose **Simulate signal loss** during a test, then **Reconnect** and restart the test. **Disconnect** cancels an active test. Each channel keeps its own connection while one test runs at a time. Review actions in the session log. Orientation 1.1 uses a separate session storage key, so older attempts will not resume in this version.
+
 ## Verification
 
 ```sh

@@ -213,3 +213,11 @@ The owner accepted browser-visible educational practice answers and rules. The f
 | Local verification | TypeScript, ESLint, production build, 18 unit tests and 11 Chrome tests passed. The [worksheet](../CLINICAL_REVIEW_TEMPLATE.md) includes a private meeting guide and blank per-step comparison table. |
 
 M2A technical preparation is complete locally. The synthetic selector has no public export integration. The radio rehearsal provides no clinical validation. M2B depends on a qualified reviewer and agreed case scope. Zero clinical cases approved. No AWS calls, infrastructure changes, deployment or external publication.
+
+## 2026-12-18 — Local equipment demonstration
+
+The owner authorized a technical sensor demonstration while awaiting clinical review. Orientation 1.1.0 uses a separate browser checkpoint. Five independent virtual connections share one active test. The same synthetic geometric animation is used across channels. The four-second timer counts active practice time only. No patient measurements, waveforms, outcomes or scores are generated.
+
+- 19 unit tests passed, including independent sensor states, interrupted tests, rejected inputs, cancellation and replay.
+- 13 Chrome tests passed after limiting the reading count assertion to the monitor to exclude log entries. The equipment tests covered 360 px with reduced motion and 1366 px with animation, signal loss, reconnect, pause, reload, completion, debrief and reset. Reviewed the desktop and mobile layout locally.
+- ESLint, TypeScript and production build passed. No new dependencies, deployment or AWS calls. Clinical integration remains pending.

@@ -1,4 +1,47 @@
 import { test, expect } from "@playwright/test";
+
+for (const width of [360, 1366])
+  test("Equipment demo " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    const motion = width === 360 ? "reduce" : "no-preference";
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.clock.install();
+    await page.goto("/ambulance", { waitUntil: "networkidle" });
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    await button("Start simulation").click();
+    if (width === 360) await button("Switch to dark mode").click();
+    await button("Inspect SpO₂").click();
+    await expect(button("Test measurement")).toBeDisabled();
+    await button("Connect sensor").click();
+    await button("Test measurement").click();
+    await expect(page.locator(".testScope g")).toHaveCSS(
+      "animation-name",
+      motion === "reduce" ? "none" : "equipmentSweep",
+    );
+    await expect(button("Inspect Heart rate")).toBeDisabled();
+    await button("Simulate signal loss").click();
+    await expect(page.locator(".testScope svg")).toHaveCount(0);
+    await button("Reconnect").click();
+    await button("Test measurement").click();
+    await button("Pause simulation").click();
+    await page.clock.fastForward(6000);
+    await page.reload();
+    await button("Resume").click();
+    await expect(page.getByRole("progressbar")).toBeVisible();
+    await page.clock.fastForward(5000);
+    await expect(button("Repeat test")).toBeEnabled();
+    await expect(
+      page.locator(".mmonitor").getByText(/Not measured/),
+    ).toHaveCount(5);
+    await button("Disconnect").click();
+    await button("End").click();
+    await button("View debrief").click();
+    await expect(page.getByText(/SpO₂ • Demo • Test complete/)).toHaveCount(1);
+    await button("Try again").click();
+    await expect(button("Test measurement")).toBeDisabled();
+    await expect(page.getByText(/Disconnected · Not measured/)).toHaveCount(5);
+  });
 for (const width of [360, 768, 1366])
   test("ambulance orientation " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
@@ -16,7 +59,9 @@ for (const width of [360, 768, 1366])
     await expect(page).toHaveURL(/\/ambulance$/);
     await fit();
     await button("Start simulation").press("Enter");
-    await expect(page.getByText("Not measured")).toHaveCount(5);
+    await expect(
+      page.locator(".mmonitor").getByText(/Not measured/),
+    ).toHaveCount(5);
     const lab = page.locator(".labmed");
     await expect(lab).toHaveCSS("background-color", "rgb(245, 249, 249)");
     await button("Switch to dark mode").press("Enter");
@@ -47,7 +92,10 @@ for (const width of [360, 768, 1366])
     await button("Pause simulation").click();
     await page.reload();
     await button("Resume").click();
-    await expect(button("Inspect Heart rate")).toBeDisabled();
+    await expect(button("Inspect Temperature")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await button("End").click();
     await button("View debrief").click();
     await expect(

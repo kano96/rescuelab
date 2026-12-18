@@ -4,6 +4,8 @@ Version 0.3 | The ambulance simulation opens in light mode. Its toolbar switches
 
 ## Product feel
 
+The local equipment demo pairs connection labels with controls and a test grid. The same uncalibrated geometric waves apply to every channel. Show the demo label, unavailable readings and the absence of patient data throughout. Only the test timer drives motion. Reduced motion retains the static pattern, countdown and progress indicator. The timer duration has no physiological meaning.
+
 A calm, high-fidelity training workspace: immersive, clinically credible, clear rather than sensational. The product should feel like an educational simulation, not a real medical device. Distinct original identity, no imitation of proprietary monitor interfaces or game assets.
 
 Tagline: **Train today. Save lives tomorrow.** Use only necessary interface copy, not decorative badges or repeated headings. Present the education-only notice consistently.

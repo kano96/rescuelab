@@ -9,9 +9,6 @@ import {
   ChevronRight,
   ClipboardList,
   Clock3,
-  Droplets,
-  Gauge,
-  HeartPulse,
   MessageCircle,
   Moon,
   Pause,
@@ -21,22 +18,14 @@ import {
   Scan,
   Square,
   Sun,
-  Thermometer,
-  Wind,
 } from "lucide-react";
-import {
-  ambulance,
-  available,
-  channels,
-  notes,
-  prompts,
-} from "../../engine/ambulance";
+import { ambulance, available, notes, prompts } from "../../engine/ambulance";
 import { useAttempt } from "../../features/useAttempt";
 import { Dialog } from "../../components/Dialog";
 import Link from "next/link";
 import "../medical.css";
 
-const icons = [HeartPulse, Droplets, Wind, Gauge, Thermometer];
+import { DemoMonitor } from "../../features/DemoMonitor";
 const clock = (seconds: number) =>
   [Math.floor(seconds / 60), seconds % 60]
     .map((n) => String(n).padStart(2, "0"))
@@ -55,7 +44,7 @@ function Scene() {
 export default function Home() {
   const { state, send, reset, notice, recovered, receipt } = useAttempt(
     ambulance,
-    "rescuelab:ambulance",
+    "rescuelab:ambulance:1.1",
   );
   const { phase, seen } = state;
   const [dark, setDark] = useState(false);
@@ -192,7 +181,7 @@ export default function Home() {
                   [
                     Activity,
                     "Monitor",
-                    "Inspect five channels and their units.",
+                    "Connect virtual sensors and run signal tests.",
                   ],
                   [
                     ClipboardList,
@@ -249,38 +238,7 @@ export default function Home() {
                   <Scan />
                 </button>
               </div>
-              <section className="mmonitor">
-                <h2>
-                  <Activity />
-                  Patient monitor
-                </h2>
-                {channels.map(([id, label, unit], i) => {
-                  const Icon = icons[i];
-                  const checked = seen.includes(id);
-                  return (
-                    <button
-                      key={id}
-                      aria-disabled={!live || checked}
-                      aria-label={"Inspect " + label}
-                      aria-describedby={id + "-reading " + id + "-unit"}
-                      onClick={() => live && !checked && send(id)}
-                    >
-                      <Icon size={20} />
-                      <span>
-                        {label}
-                        <small id={id + "-reading"}>Not measured</small>
-                      </span>
-                      <strong>—</strong>
-                      <small id={id + "-unit"}>{unit}</small>
-                      {checked ? (
-                        <Check size={18} />
-                      ) : (
-                        <ChevronRight size={18} />
-                      )}
-                    </button>
-                  );
-                })}
-              </section>
+              <DemoMonitor state={state} send={send} />
               <section className="mwork">
                 <div className="mtabs">
                   {(["Interview", "Observations"] as const).map((t) => (
