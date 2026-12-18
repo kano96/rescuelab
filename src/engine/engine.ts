@@ -1,231 +1,198 @@
-import { ridge as rules } from "../scenarios/ridge";
-
 export const version = "1.0.0";
-export const actions = [
-  "start",
-  "tick",
-  "pause",
-  "resume",
-  "scan",
-  "status",
-  "channel",
-  "unknown",
-  "blue",
-  "amber",
-  "verify",
-  "end",
-  "abandon",
-] as const;
-export type Action = (typeof actions)[number];
-export type Command = Readonly<{
-  action: Action;
+export type Lifecycle =
+  "start" | "pause" | "resume" | "tick" | "end" | "abandon";
+export type Command<A extends string> = Readonly<{
+  action: A | Lifecycle;
   key: string;
   seconds?: number;
 }>;
-export type Entry = Command &
-  Readonly<{
-    seq: number;
-    time: number;
-    message: string;
-    signal: number | null;
-  }>;
-type Phase = "ready" | "running" | "paused" | "complete" | "abandoned";
-type Reason = "verified" | "timeout" | "manual" | "abandoned" | "limit" | null;
-export type State = Readonly<{
-  phase: Phase;
+export type EventRecord<A extends string, E extends object> = Command<A> &
+  Readonly<{ seq: number; time: number; message: string }> &
+  Readonly<E>;
+export type Session<A extends string, E extends object> = Readonly<{
+  phase: "ready" | "running" | "paused" | "complete" | "abandoned";
   time: number;
-  signal: number;
-  scanned: boolean;
-  band: "blue" | "amber" | null;
-  reason: Reason;
-  events: readonly Entry[];
+  reason: string | null;
+  events: readonly EventRecord<A, E>[];
 }>;
-export const initial = (): State => ({
-  phase: "ready",
-  time: 0,
-  signal: rules.initial,
-  scanned: false,
-  band: null,
-  reason: null,
-  events: [],
-});
-export const observed = (s: State) => (s.scanned ? s.signal : null);
-export const terminal = (s: State) =>
-  s.phase === "complete" || s.phase === "abandoned";
-export const visibleEvents = (s: State) =>
-  s.events.filter(
-    (e) => e.action !== "tick" || e.time === rules.duration || e.seq === 500,
-  );
-
-function valid(cmd: unknown): cmd is Command {
-  if (!cmd || typeof cmd !== "object") return false;
-  const { key, action, seconds } = cmd as Command;
-  return (
-    typeof key === "string" &&
-    /^[a-z0-9-]{1,60}$/.test(key) &&
-    actions.includes(action) &&
-    (action === "tick"
-      ? typeof seconds === "number" &&
-        Number.isSafeInteger(seconds) &&
-        seconds > 0 &&
-        seconds <= rules.duration
-      : seconds === undefined)
-  );
+export type Result<S> = { ok: boolean; message: string; state: S };
+export interface Runtime<S> {
+  duration: number;
+  initial: () => S;
+  transition: (s: S, input: unknown) => Result<S>;
+  replay: (input: unknown) => S;
+  snapshot: (s: S) => unknown;
 }
-
-export function transition(s: State, input: unknown) {
-  const reject = (message: string) => ({ state: s, ok: false, message });
-  if (!valid(input)) return reject("Invalid command.");
-  const { action, key, seconds } = input;
-  const earlier = s.events.find((e) => e.key === key);
-  if (earlier)
-    return earlier.action === action && earlier.seconds === seconds
-      ? { state: s, ok: true, message: earlier.message }
-      : reject("Command ID already used.");
-  if (terminal(s)) return reject("This attempt has ended.");
-  let next = { ...s };
-  let message: string;
-  if (action === "start" && s.phase === "ready") {
-    next.phase = "running";
-    message = "Session started.";
-  } else if (s.phase === "ready" || action === "start")
-    return reject("Invalid start.");
-  else if (action === "abandon") {
-    next.phase = "abandoned";
-    next.reason = "abandoned";
-    message = "Session abandoned.";
-  } else if (action === "end") {
-    next.phase = "complete";
-    next.reason = "manual";
-    message = "Session ended early.";
-  } else if (action === "resume" && s.phase === "paused") {
-    next.phase = "running";
-    message = "Session resumed.";
-  } else if (s.phase === "paused" || action === "resume")
-    return reject("This action is unavailable now.");
-  else
-    switch (action) {
-      case "pause":
-        next.phase = "paused";
-        message = "Session paused.";
-        break;
-      case "tick": {
-        next.time = Math.min(s.time + (seconds ?? 0), rules.duration);
-        const delta = next.time - s.time;
-        next.signal =
-          s.band === rules.channel
-            ? Math.min(100, s.signal + delta * rules.gain)
-            : Math.max(
-                rules.floor,
-                s.signal - delta * (s.band === "blue" ? 2 : 1),
-              );
-        message = "Clock advanced.";
-        if (next.time === rules.duration) {
-          next.phase = "complete";
-          next.reason = "timeout";
-          message = "Time expired.";
-        }
-        break;
-      }
-      case "scan":
-        if (s.scanned) return reject("The relay is already visible.");
-        next.scanned = true;
-        message = "Relay scanned. Receiver is offline.";
-        break;
-      case "amber":
-      case "blue":
-        if (!s.scanned) return reject("Scan the relay before tuning.");
-        if (s.band === action)
-          return reject("That channel is already selected.");
-        next.band = action;
-        message =
-          action === "amber"
-            ? "Amber selected. Signal rising."
-            : "Blue selected. Signal falling.";
-        break;
-      case "verify":
-        if (!s.scanned || s.band !== rules.channel || s.signal < rules.target)
-          return reject(
-            "Ping failed. Match the channel and reach 80 signal points.",
-          );
-        next.phase = "complete";
-        next.reason = "verified";
-        message = "Test ping received. Link verified.";
-        break;
-      case "status":
-      case "channel":
-      case "unknown":
-        message =
-          action === "status" && s.band === "amber"
-            ? "We have a carrier on Amber. Check your signal before sending the ping."
-            : rules.facts[action];
-        break;
-      default:
-        return reject("Unsupported action.");
-    }
-  if (s.events.length === 499 && !terminal(next)) {
-    next.phase = "complete";
-    next.reason = "limit";
-    message += " Event limit reached.";
-  }
-  const event: Entry = {
-    action,
-    key,
-    ...(action === "tick" ? { seconds } : {}),
-    seq: s.events.length + 1,
-    time: next.time,
-    message,
-    signal: observed(next),
+type Scenario<A extends string, F extends object, E extends object> = {
+  contract: {
+    scenario: string;
+    version: string;
+    rubric: string | null;
+    seed: number;
   };
-  next = { ...next, events: [...s.events, event] };
-  return { state: next, ok: true, message };
-}
-export function evaluate(s: State) {
-  if (s.phase !== "complete") return null;
-  const criteria = rules.criteria.map((c) => ({
-    ...c,
-    event: s.events.find((e) => e.action === c.action),
-  }));
-  return {
-    criteria,
-    score: Math.round(
-      (100 * criteria.filter((c) => c.event).length) / criteria.length,
-    ),
-  };
-}
-
-const contract = {
-  scenario: rules.id,
-  version: rules.version,
-  engine: version,
-  rubric: rules.rubric,
-  seed: rules.seed,
-  schema: 1,
+  actions: readonly A[];
+  duration: number;
+  initial: () => F;
+  observation: (model: Readonly<F>) => E;
+  apply: (
+    model: Readonly<F>,
+    action: A | "tick",
+    elapsed: number,
+  ) => { reject: string } | { fields: F; message: string; finish?: string };
 };
-export function snapshot(s: State) {
-  return {
-    ...contract,
-    commands: s.events.map(({ action, key, seconds }) => ({
+const maxEvents = 500;
+export const terminal = (s: Pick<Session<never, object>, "phase">) =>
+  s.phase === "complete" || s.phase === "abandoned";
+
+// One command log is authoritative. Neither snapshots nor UI can supply derived values.
+export function createEngine<
+  A extends string,
+  F extends object,
+  E extends object,
+>(rules: Scenario<A, F, E>) {
+  type State = Session<A, E> & Readonly<F>;
+  const actions: readonly string[] = [
+    "start",
+    "pause",
+    "resume",
+    "tick",
+    "end",
+    "abandon",
+    ...rules.actions,
+  ];
+  const initial = (): State => ({
+    ...rules.initial(),
+    phase: "ready",
+    time: 0,
+    reason: null,
+    events: [],
+  });
+  function valid(cmd: unknown): cmd is Command<A> {
+    if (!cmd || typeof cmd !== "object" || Array.isArray(cmd)) return false;
+    const { key, action, seconds } = cmd as Command<A>;
+    return (
+      Object.keys(cmd).every((k) => ["action", "key", "seconds"].includes(k)) &&
+      typeof key === "string" &&
+      /^[a-z0-9-]{1,60}$/.test(key) &&
+      actions.includes(action) &&
+      (action === "tick"
+        ? typeof seconds === "number" &&
+          Number.isSafeInteger(seconds) &&
+          seconds > 0 &&
+          seconds <= rules.duration
+        : seconds === undefined)
+    );
+  }
+  function transition(s: State, input: unknown): Result<State> {
+    const reject = (message: string) => ({ state: s, ok: false, message });
+    if (!valid(input)) return reject("Invalid command.");
+    const { action, key, seconds } = input;
+    const earlier = s.events.find((e) => e.key === key);
+    if (earlier)
+      return earlier.action === action && earlier.seconds === seconds
+        ? { state: s, ok: true, message: earlier.message }
+        : reject("Command ID already used.");
+    if (terminal(s)) return reject("This attempt has ended.");
+    let next: State = s;
+    let message: string;
+    if (action === "start" && s.phase === "ready") {
+      next = { ...s, phase: "running" };
+      message = "Session started.";
+    } else if (s.phase === "ready" || action === "start")
+      return reject("Invalid start.");
+    else if (action === "abandon") {
+      next = { ...s, phase: "abandoned", reason: "abandoned" };
+      message = "Session abandoned.";
+    } else if (action === "end") {
+      next = { ...s, phase: "complete", reason: "manual" };
+      message = "Session ended early.";
+    } else if (action === "pause" && s.phase === "running") {
+      next = { ...s, phase: "paused" };
+      message = "Session paused.";
+    } else if (action === "resume" && s.phase === "paused") {
+      next = { ...s, phase: "running" };
+      message = "Session resumed.";
+    } else if (
+      s.phase === "paused" ||
+      action === "resume" ||
+      action === "pause"
+    )
+      return reject("This action is unavailable now.");
+    else {
+      const time =
+        action === "tick"
+          ? Math.min(s.time + (seconds ?? 0), rules.duration)
+          : s.time;
+      const update = rules.apply(s, action, time - s.time);
+      if ("reject" in update) return reject(update.reject);
+      const reason =
+        time === rules.duration ? "timeout" : (update.finish ?? null);
+      next = {
+        ...s,
+        ...update.fields,
+        time,
+        phase: reason ? "complete" : "running",
+        reason,
+      };
+      message = reason === "timeout" ? "Time expired." : update.message;
+    }
+    if (s.events.length === maxEvents - 1 && !terminal(next)) {
+      next = { ...next, phase: "complete", reason: "limit" };
+      message += " Event limit reached.";
+    }
+    const event: EventRecord<A, E> = {
       action,
       key,
-      seconds,
-    })),
-  };
-}
-export function replay(input: unknown): State {
-  if (!input || typeof input !== "object") throw Error("Invalid snapshot");
-  const raw = input as Record<string, unknown>;
-  if (
-    Object.entries(contract).some(([k, v]) => raw[k] !== v) ||
-    !Array.isArray(raw.commands) ||
-    raw.commands.length > 500
-  )
-    throw Error("Incompatible snapshot");
-  let s = initial();
-  for (const cmd of raw.commands) {
-    const result = transition(s, cmd);
-    if (!result.ok || s === result.state) throw Error("Invalid event sequence");
-    s = result.state;
+      ...(action === "tick" ? { seconds } : {}),
+      seq: s.events.length + 1,
+      time: next.time,
+      message,
+      ...rules.observation(next),
+    };
+    next = { ...next, events: [...s.events, event] };
+    return { state: next, ok: true, message };
   }
-  return s;
+  const contract = { ...rules.contract, engine: version, schema: 1 };
+  function snapshot(s: State) {
+    return {
+      ...contract,
+      commands: s.events.map(({ action, key, seconds }) => ({
+        action,
+        key,
+        seconds,
+      })),
+    };
+  }
+  function replay(input: unknown): State {
+    if (!input || typeof input !== "object") throw Error("Invalid snapshot");
+    const raw = input as Record<string, unknown>;
+    if (
+      Object.entries(contract).some(([k, v]) => raw[k] !== v) ||
+      !Array.isArray(raw.commands) ||
+      raw.commands.length > maxEvents
+    )
+      throw Error("Incompatible snapshot");
+    let s = initial();
+    for (const cmd of raw.commands) {
+      const result = transition(s, cmd);
+      if (!result.ok || s === result.state)
+        throw Error("Invalid event sequence");
+      s = result.state;
+    }
+    return s;
+  }
+  function visibleEvents(s: State) {
+    return s.events.filter(
+      (e) =>
+        e.action !== "tick" || e.time === rules.duration || e.seq === maxEvents,
+    );
+  }
+  return {
+    initial,
+    transition,
+    visibleEvents,
+    snapshot,
+    replay,
+    duration: rules.duration,
+  };
 }

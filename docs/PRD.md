@@ -53,6 +53,8 @@ Priority: P0 = judging-critical; P1 = if baseline is stable; P2 = post-hackathon
 
 ## 5. Candidate curriculum
 
+RescueLab focuses on prehospital emergency medicine. Signal Ridge is a non-clinical engineering exercise for testing timing, interaction and replay. It does not count toward the reviewed scenario target. A synthetic medical case can use an entirely fictional patient while still requiring review of its clinical facts, decisions and grading.
+
 Candidate topics, not validated clinical models:
 1. Asthma exacerbation — assessment and recognition of respiratory distress.
 2. Acute coronary syndrome — initial history, recognition and prioritization.

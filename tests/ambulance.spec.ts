@@ -1,0 +1,59 @@
+import { test, expect } from "@playwright/test";
+for (const width of [360, 768, 1366])
+  test("ambulance orientation " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const fit = async () =>
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBeTruthy();
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    await fit();
+    await button("Start simulation").press("Enter");
+    await expect(page.getByText("Not measured")).toHaveCount(5);
+    await fit();
+    await button("Expand scene").click();
+    await page.keyboard.press("Escape");
+    await button("Observations").click();
+    await expect(button("Monitor shows no readings")).toBeDisabled();
+    await button("Interview").click();
+    await button("Would you like me to explain what I’m doing?").click();
+    await expect(
+      page.getByText("“Yes, please. One step at a time.”", { exact: true }),
+    ).toBeVisible();
+    for (const name of [
+      "Heart rate",
+      "SpO₂",
+      "Respiratory rate",
+      "Blood pressure",
+      "Temperature",
+    ])
+      await button("Inspect " + name).click();
+    await button("Observations").click();
+    await button("Monitor shows no readings").click();
+    await button("Patient prefers step-by-step explanations").click();
+    await button("Pause simulation").click();
+    await page.reload();
+    await button("Resume").click();
+    await expect(button("Inspect Heart rate")).toBeDisabled();
+    await button("End").click();
+    await button("View debrief").click();
+    await expect(
+      page.getByRole("heading", { name: "Session debrief" }),
+    ).toBeVisible();
+    const items = page.getByRole("listitem");
+    await expect(items.first()).toContainText("Session started.");
+    await expect(items.nth(1)).toContainText("explain");
+    await expect(items.nth(2)).toContainText("Heart rate");
+    await expect(items.nth(7)).toContainText("Recorded");
+    await fit();
+    await button("Try again").click();
+    await expect(button("Inspect Heart rate")).toBeEnabled();
+    await button("Pause simulation").click();
+    await button("Discard session").click();
+    await button("Discard and exit").click();
+    await expect(button("Start simulation")).toBeVisible();
+  });

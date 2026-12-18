@@ -2,11 +2,11 @@
 
 **Train today. Save lives tomorrow.**
 
-RescueLab is a browser-based training simulator in development for emergency medicine learners. The first local exercise, **Signal Ridge**, uses a fictional radio relay to test decision-making, feedback and replay without medical content.
+RescueLab is a browser-based training simulator in development for emergency medicine learners. The local ambulance orientation lets a guest interview a fictional adult, inspect the monitor and record structured observations.
 
 Target submission: **AWS Amplify Your Ideas — #social-good — January 15, 2027.**
 
-> **Local M1 · 2026-12-17.** One synthetic English guest scenario. No clinical approval, cloud deployment, account requirement or live AI. See [owner decisions](docs/M0.md) and [test evidence](docs/evidence/LOG.md).
+> **Local M2A · 2026-12-18.** Internal English prototype. No clinical approval, cloud deployment, account requirement or live AI. See [owner decisions](docs/M0.md) and [test evidence](docs/evidence/LOG.md).
 
 ## The opportunity
 
@@ -43,9 +43,9 @@ npm ci
 npm run dev
 ```
 
-Open [localhost](http://127.0.0.1:3000). Choose **Explore scenarios → View briefing → Start simulation**. Use the scanner, ask the operator for information and restore the radio link. The clock pauses when the page is hidden. A refresh restores a compatible attempt paused, or returns to its completed debrief. To reset, pause and discard or return home from the debrief. If storage is unavailable, play continues in memory.
+Open [localhost](http://127.0.0.1:3000). Choose **Start simulation**. Open **Observations** to record notes. Choose **End → View debrief** for an unscored chronology. The five-minute limit is a practice timer. The monitor has no clinical data. The clock pauses when the page is hidden. A refresh restores a compatible attempt paused, or returns to its completed debrief. To reset, pause and discard or return home from the debrief. If storage is unavailable, play continues in memory.
 
-No environment variables, AWS credentials, database or provider setup are needed for this exercise. Fonts and the vector scene are bundled locally. The browser can inspect the synthetic rules and scoring. Keep clinical drafts and private review materials outside the public repository.
+No environment variables, AWS credentials, database or provider setup are needed for this exercise. Fonts and illustrations are bundled locally. The browser can inspect the synthetic rules and scoring. Keep clinical drafts and private review materials outside the public repository.
 
 ## Verification
 
@@ -62,8 +62,9 @@ The browser suite launches the production build on loopback port 3196 and uses i
 
 ## Implementation
 
-- [Scenario](src/scenarios/ridge.ts) and [pure engine](src/engine/engine.ts) define the versioned drill, action receipts, replay and rubric.
-- [Workspace](src/features/Workspace.tsx) renders the scene, scripted interview, controls, timeline and debrief.
+- [Ambulance workspace](src/app/page.tsx) and [orientation rules](src/engine/ambulance.ts) use a local fictional illustration generated with OpenAI ImageGen.
+- The [engine](src/engine/engine.ts) shares lifecycle and replay with [Signal Ridge](http://127.0.0.1:3000/signal-ridge). Its [radio rules](src/engine/radio.ts) and [workspace](src/features/Workspace.tsx) remain isolated.
+- The [private review worksheet template](docs/CLINICAL_REVIEW_TEMPLATE.md) explains the offline format and outstanding review steps.
 - [Clock](src/lib/clock.ts) and [checkpoint storage](src/lib/session.ts) isolate browser concerns.
 - [Roadmap](docs/ROADMAP.md) tracks the clinical review and separate deployment gates. Eligible promotional credits may be used with authorization. Out-of-pocket budget is USD 0.
 

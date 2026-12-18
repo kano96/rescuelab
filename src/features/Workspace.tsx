@@ -24,10 +24,10 @@ import {
   visibleEvents,
   type State,
   type Action,
-} from "../engine/engine";
+} from "../engine/radio";
 import { ridge } from "../scenarios/ridge";
 import type { useAttempt } from "./useAttempt";
-type Props = ReturnType<typeof useAttempt>;
+type Props = ReturnType<typeof useAttempt<State>>;
 const time = (t: number) =>
   String(Math.floor(t / 60)).padStart(2, "0") +
   ":" +

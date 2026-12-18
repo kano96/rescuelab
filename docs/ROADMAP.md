@@ -1,6 +1,6 @@
 # Roadmap — RescueLab
 
-Updated 2026-12-17 | Submission deadline 2027-01-15 | Planning dates in mainland Ecuador. The approved guest-first sequence replaces the initial prototype-first schedule. Dates are targets. See [M0 decisions](M0.md).
+Updated 2026-12-18 | Submission deadline 2027-01-15 | Planning dates in mainland Ecuador. The approved guest-first sequence replaces the initial prototype-first schedule. Dates are targets. See [M0 decisions](M0.md).
 This is a solo-builder oriented plan; clinical reviewer and pilot participants are dependencies, not presumed confirmed. Plan around holidays and a January 13 internal freeze. Prefer small vertical slices and early deployment.
 
 ## Milestones
@@ -19,7 +19,7 @@ This is a solo-builder oriented plan; clinical reviewer and pilot participants a
 
 ## M1 acceptance criteria
 
-**Local result, Dec 17.** Signal Ridge implements the synthetic guest path. See [test evidence and limitations](evidence/LOG.md). Cloud preview is pending separate authorization.
+**Dec 18 review.** [M1 source](https://github.com/kano96/rescuelab/commit/bdf58cfa3dad5d511c660da88bef3730b7f1ae7b) passed the local functional checks. Recommend accepting the synthetic workflow. The remaining performance check needs a representative mid-range device and network. Record cached time to an interactive scene and action latency against the [PRD](PRD.md) targets. Local browser timings are in the [evidence log](evidence/LOG.md). Cloud preview is a separate, deferred decision.
 
 1. After approval, apply the installed Amplify skill to setup, record its actual contribution, pin compatible versions and establish a reproducible local build.
 2. Use one internal, abstract fixture with no clinical values, protocols or health claims. A guest reaches the catalog in one action, opens a briefing, sees the educational notice and starts without login.
@@ -27,6 +27,23 @@ This is a solo-builder oriented plan; clinical reviewer and pilot participants a
 4. End, inspect deterministic criteria and event references, then retry from clean state. Replay the same versions, seed and events and compare canonical results. Test recovery after refresh and explicit notice when recovery is unavailable.
 5. Record lint, type, unit, integration, build and browser results. Exercise keyboard, focus, reduced motion, 360 px mobile and desktop. Measure the [PRD targets](PRD.md) and document limitations. A working synthetic flow provides engineering evidence only.
 6. Report preview status separately. T05 requires owner authorization, approved public content, a deployment identity, budget recheck and rollback plan. Local tests cannot establish that a public deployment works.
+
+## M2A preparation while recruiting a reviewer (approved locally)
+
+The internal orientation at `/` uses a fictional patient, five unavailable channels and a practice timer. The [blank worksheet](CLINICAL_REVIEW_TEMPLATE.md) and structural checks support private preparation. Clinical integration, trace execution against a clinical model and publication remain blocked. Browser-visible clinical answers remain an open decision.
+
+The [curriculum](PRD.md#5-candidate-curriculum) stays focused on prehospital medicine. Use Signal Ridge as a regression fixture. Once a reviewed patient case exists, make it the featured experience and keep the radio exercise out of the clinical catalog. A communications curriculum would require a separate scope decision.
+
+| Order | Local work | Acceptance check |
+|---|---|---|
+| 1 | Separate the shared lifecycle, clock, accepted events and replay from radio actions, signal changes and scoring in [engine.ts](../src/engine/engine.ts). Move scenario-specific presentation out of the shared workspace. | Replay saved M1 traces using their original versions and reproduce state, score and event references. Loading an unsupported version fails visibly. |
+| 2 | Define a versioned case format for observations, units, disclosure rules, allowed actions, transitions, source IDs, criteria, review scope and content hash. | Reject incompatible versions and missing references. Exclude drafts, withdrawn cases and mismatched approvals from public output. Test with synthetic data only. |
+| 3 | Prototype an internal English ambulance scene with a fictional patient. Let a guest open an interview, inspect the monitor and record an observation. Use neutral prompts and “Not measured” for unavailable values. | Show a chronological record of interactions and an unscored debrief. No invented physiology, clinical recommendations, treatment effects or claims of competence. Keep drafts outside the public repository. |
+| 4 | Prepare a private review worksheet and test harness. Confirm whether inspectable browser-side answers are acceptable for practice. | Reviewer can annotate each decision, expected state, disclosure, source and scoring rule. Unknowns stay explicit. |
+
+**Clinical integration (T08).** Confirm reviewer qualifications, availability and scope. Decide the first case together, with respiratory distress/asthma as the current candidate. For each path, obtain the starting observations, permitted actions, timing, expected changes, terminal reason, accepted alternatives and scoring evidence. Link every clinical claim to an edition and section. Run the baseline, adverse and alternative traces and compare with reviewer expectations. Record approval of the exact version and content hash privately, including review date, limitations and consent for any public attribution. Changes to clinical logic require renewed approval.
+
+**Schedule decision.** If no reviewer is confirmed by Dec 21, flag the Dec 25–30 target as at risk. Continue only authorized, non-clinical preparation. M2 stays open until T08 passes. Do not substitute the radio exercise or an empty patient interface for a reviewed case.
 
 ## Prioritized implementation backlog
 
@@ -36,7 +53,7 @@ Dependencies refer to conceptual milestones, not completed tasks.
 |---|---|---|---|---|
 | T01 | P0 | Verify contest rules / eligibility | — | Official requirements and unresolved items recorded |
 | T02 | P0 | Approve owner decisions / clinical reviewer | T01 | Owner scope and reviewer plan confirmed |
-| T03 | P0 | Toolkit and Amplify skill | — | Installation and planning use verified. Record actual build use during T04. |
+| T03 | P0 | Toolkit and Amplify skill | — | Installation, setup decisions and M1 build commit linked in the evidence log. |
 | T04 | P0 | Local scaffold and runtime pin | T02–03, local approval | Repository exists. Pin versions and lockfile, record skill use and pass local checks. |
 | T05 | P0 | Amplify Basic preview spike | T04 | Real public HTTPS preview, no unapproved resources |
 | T06 | P0 | Landing, catalog, briefing | T04 | Guest can navigate and start synthetic placeholder |

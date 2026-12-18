@@ -10,8 +10,11 @@ import {
   visibleEvents,
   type Action,
   type State,
-} from "../src/engine/engine";
-import { restore, save, storageKey } from "../src/lib/session";
+  radio,
+} from "../src/engine/radio";
+import { checkpoint } from "../src/lib/session";
+const storageKey = "rescuelab:ridge";
+const { restore, save } = checkpoint(radio, storageKey);
 import { ActiveClock } from "../src/lib/clock";
 function act(s: State, action: Action, seconds?: number) {
   const r = transition(s, { action, seconds, key: String(s.events.length) });

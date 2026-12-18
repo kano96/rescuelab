@@ -11,10 +11,10 @@ The event is scheduled to close on **January 15, 2027 at 11:59 PM PST** (January
 
 | Requirement | Planned evidence | Status |
 |---|---|---|
-| Install and use the Amplify skill through AWS Agent Toolkit | [Installation, preflight and local build use](evidence/LOG.md) recorded. Preserve proof and link the authorized commit before submission. | Partial |
+| Install and use the Amplify skill through AWS Agent Toolkit | [Installation, preflight and local build use](evidence/LOG.md) linked to [`bdf58cf`](https://github.com/kano96/rescuelab/commit/bdf58cfa3dad5d511c660da88bef3730b7f1ae7b). Preserve redacted proof for submission. | Local use recorded |
 | Amplify free-tier frontend | Basic observed. Capture production URL, deployment and usage evidence | Partial |
 | Public availability during judging | Test fresh guest access and check for barriers to automated scoring | Pending |
-| Public GitHub repository | App code, README and MIT license prepared locally. Publication requires authorization. | Pending publication |
+| Public GitHub repository | [M1 source](https://github.com/kano96/rescuelab/tree/bdf58cfa3dad5d511c660da88bef3730b7f1ae7b) includes the README and MIT license. Recheck access and setup before submission. | M1 published |
 | Public demo video | Follow the disclosure, duration and hosting checklist below | Pending |
 | AWS Builder Center article | At least 500 words including running costs and required links | Pending |
 | One category tag | `#social-good` | Owner approved |

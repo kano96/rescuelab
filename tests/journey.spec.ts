@@ -1,10 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
-import { storageKey } from "../src/lib/session";
-import { replay, evaluate } from "../src/engine/engine";
+const storageKey = "rescuelab:ridge";
+import { replay, evaluate } from "../src/engine/radio";
 const button = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
 async function start(p: Page) {
-  await p.goto("/", { waitUntil: "networkidle" });
+  await p.goto("/signal-ridge", { waitUntil: "networkidle" });
   await p.getByRole("link", { name: "Explore scenarios" }).click();
   await button(p, "View briefing").click();
   const before = await p.evaluate(() => performance.now());
@@ -69,7 +69,7 @@ for (const width of [360, 768, 1366]) {
 test("keyboard, pause, refresh, discard and hidden page", async ({
   page: p,
 }) => {
-  await p.goto("/", { waitUntil: "networkidle" });
+  await p.goto("/signal-ridge", { waitUntil: "networkidle" });
   await button(p, "View briefing").focus();
   await p.keyboard.press("Enter");
   await expect(p.getByRole("dialog")).toBeVisible();

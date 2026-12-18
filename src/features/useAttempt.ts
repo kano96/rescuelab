@@ -1,32 +1,38 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import {
-  initial,
-  transition,
-  terminal,
-  type Action,
-  type State,
-} from "../engine/engine";
-import { storageKey, save, restore } from "../lib/session";
+import { terminal, type Session, type Runtime } from "../engine/engine";
+import { checkpoint } from "../lib/session";
 import { ActiveClock } from "../lib/clock";
-
-export function useAttempt() {
+import { useMemo } from "react";
+export function useAttempt<State extends Session<string, object>>(
+  runtime: Runtime<State>,
+  storageKey: string,
+) {
+  type Action = State["events"][number]["action"];
+  const { initial, transition } = runtime;
+  const { save, restore } = useMemo(
+    () => checkpoint(runtime, storageKey),
+    [runtime, storageKey],
+  );
   const current = useRef<State>(initial());
-  const clock = useRef(new ActiveClock());
+  const clock = useRef(new ActiveClock(runtime.duration));
   const [state, render] = useState(initial);
   const [notice, warn] = useState("");
   const [receipt, show] = useState({ ok: true, message: "" });
   const [recovered, recover] = useState(false);
-  const commit = useCallback((s: State) => {
-    current.current = s;
-    render(s);
-    try {
-      save(sessionStorage, s.phase === "ready" ? null : s);
-    } catch {
-      warn(
-        "Storage unavailable. Keep this tab open. Reloading can lose your progress.",
-      );
-    }
-  }, []);
+  const commit = useCallback(
+    (s: State) => {
+      current.current = s;
+      render(s);
+      try {
+        save(sessionStorage, s.phase === "ready" ? null : s);
+      } catch {
+        warn(
+          "Storage unavailable. Keep this tab open. Reloading can lose your progress.",
+        );
+      }
+    },
+    [save],
+  );
   const issue = useCallback(
     (action: Action, seconds?: number) => {
       const s = current.current;
@@ -41,7 +47,7 @@ export function useAttempt() {
       if (result.state.phase !== "running") clock.current.stop();
       return result.state;
     },
-    [commit],
+    [commit, transition],
   );
   const advance = useCallback(() => {
     const seconds = clock.current.read(performance.now());
@@ -63,7 +69,7 @@ export function useAttempt() {
     [advance, issue],
   );
   function reset(start = false) {
-    clock.current = new ActiveClock();
+    clock.current = new ActiveClock(runtime.duration);
     commit(initial());
     show({ ok: true, message: "" });
     recover(false);
@@ -105,6 +111,6 @@ export function useAttempt() {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", pause);
     };
-  }, [advance, commit, send]);
+  }, [advance, commit, send, restore, storageKey]);
   return { state, send, reset, receipt, notice, recovered };
 }

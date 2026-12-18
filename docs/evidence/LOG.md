@@ -146,7 +146,9 @@ Both denials explicitly cited missing identity-based authorization for the reque
 
 ## 2026-12-17 — M1 local Signal Ridge build
 
-The owner authorized local development of a non-clinical fixture during reviewer recruitment. The installed AWS Core 1.4.0 Amplify skill and its [setup reference](https://github.com/aws/agent-toolkit-for-aws/blob/bb3910f9aa7812dd508ac84823e1416a346c6482/plugins/aws-core/skills/aws-amplify/references/getting-started.md) guided the Next.js adapter decision before scaffolding. Selected Next.js 16.5.3, kept the package build command as `next build` and left the Gen 3 adapter out of application dependencies and Next configuration. AWS initialization, packaging and deployment were outside scope. Associate the build with a commit after owner authorization.
+**Implementation commit:** [`bdf58cf`](https://github.com/kano96/rescuelab/commit/bdf58cfa3dad5d511c660da88bef3730b7f1ae7b) — `feat: implement RescueLab local simulation vertical slice`. The public source includes the MIT license, lockfile, README and tests. The application has not been deployed.
+
+The owner authorized local development of a non-clinical fixture during reviewer recruitment. The installed AWS Core 1.4.0 Amplify skill and its [setup reference](https://github.com/aws/agent-toolkit-for-aws/blob/bb3910f9aa7812dd508ac84823e1416a346c6482/plugins/aws-core/skills/aws-amplify/references/getting-started.md) guided the Next.js adapter decision before scaffolding. Selected Next.js 16.5.3, kept the package build command as `next build` and left the Gen 3 adapter out of application dependencies and Next configuration. AWS initialization, packaging and deployment were outside scope.
 
 | Local verification | Observed |
 |---|---|
@@ -157,3 +159,30 @@ The owner authorized local development of a non-clinical fixture during reviewer
 | Production dependency audit | npm reported zero known vulnerabilities at check time |
 
 First browser pass caught missing keyboard focus restoration and ambiguous alert selectors. Fixed and reran the suite. Separate visual inspection covered landing, simulation and debrief. A loopback guest run showed no external page requests. No cloud calls or services were required for the simulation. No live AI, clinical evidence, user pilot, physical-device performance claim, screen reader certification or public preview is implied.
+
+### M1 closeout review — 2026-12-18
+
+Verified that HEAD and the local tracking reference for origin/main both resolved to [`bdf58cf`](https://github.com/kano96/rescuelab/commit/bdf58cfa3dad5d511c660da88bef3730b7f1ae7b) before this documentation update. Repeated the checks against that source using the existing dependency installation.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint`, `npm run build` | Passed |
+| `npm test` | 10 passed, 0 failed |
+| `npm run test:e2e` | 6 passed, 0 failed in Chrome |
+| Guest journey at 360, 768 and 1366 px respectively | Start to scanner 89 / 62 / 63 ms. Scan to receipt 49 / 48 / 162 ms. Single local samples with automation overhead. |
+| Additional keyboard check at 360 px | After the local page loaded, disabled networking in the test context. Used Tab, Shift+Tab and Enter to complete the drill, reach 100% and verify a clean retry. An initial forward-only probe lost document focus. |
+
+**Decision proposed:** accept the local engineering slice and proceed to [M2 preparation](../ROADMAP.md). Signal Ridge tests the mechanics and counts as zero reviewed medical cases. The timings cover interaction after load. The representative device and network target remains unverified. T05 (cloud preview) remains deferred. This review made no AWS calls, infrastructure changes or deployments.
+
+## 2026-12-18 — M2A local ambulance orientation
+
+The owner approved local M2A while recruiting a clinical reviewer. The working tree builds on M1 (`bdf58cf`). The default route now features an illustrated fictional adult in an ambulance. Signal Ridge remains available at `/signal-ridge` for regression tests. No AWS calls, new dependencies, deployments or public release.
+
+| Check | Local result |
+|---|---|
+| TypeScript, ESLint and production build | Passed. Both routes generated locally. |
+| Unit tests | 13 passed, including M1 schema 1 replay and event references, incompatible scenarios, restricted inputs and offline review metadata. |
+| Chrome with reduced motion | 9 passed. Tested the interview, five unavailable channels, gated observations, pause, refresh, chronological debrief, retry and discard at 360, 768 and 1366 px. The first run caught a lost M1 checkpoint warning. Preserved the warning and reran all tests successfully. |
+| Visual review | Checked the briefing and running workspace at 1366 × 900. |
+
+The five-minute practice timer has no clinical meaning. No symptoms, clinical readings, treatment effects, scores or patient outcomes were modeled for the orientation. The [worksheet](../CLINICAL_REVIEW_TEMPLATE.md) is blank. The offline gate checks structure and matching review metadata using abstract fixtures only. Reviewer selection, clinical model, expected path comparisons, permission for browser-visible answers and exact case approval remain open. Reviewed clinical cases remain at zero.
