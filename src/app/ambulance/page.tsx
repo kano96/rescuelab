@@ -1,6 +1,9 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useState, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import type { PracticeEntry } from "../../scenarios/practiceEntry";
+import { catalog } from "../../scenarios/catalog";
+import { Suspense, useEffect, useState, useMemo } from "react";
 import {
   Activity,
   Ambulance,
@@ -101,12 +104,58 @@ function Fullscreen() {
   );
 }
 export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mbounds" role="status">
+          Loading briefing…
+        </main>
+      }
+    >
+      <Selection />
+    </Suspense>
+  );
+}
+function Selection() {
+  const params = useSearchParams();
+  const specified = params.has("case") || params.has("version");
+  const entry =
+    specified &&
+    !params.has("draft") &&
+    params.getAll("case").length === 1 &&
+    params.getAll("version").length === 1
+      ? catalog.find(
+          (item) =>
+            item.id === params.get("case") &&
+            item.version === params.get("version"),
+        )
+      : undefined;
+  if (specified && !entry)
+    return (
+      <main className="mbounds">
+        <h1>Practice unavailable</h1>
+        <p>This link does not match an available practice version.</p>
+        <Link href="/ambulance">Return to orientation</Link>
+      </main>
+    );
+  return (
+    <Briefing
+      key={
+        entry
+          ? entry.id + ":" + entry.version
+          : "default:" + params.get("draft")
+      }
+      entry={entry}
+    />
+  );
+}
+function Briefing({ entry }: { entry?: PracticeEntry }) {
   const [local, setLocal] = useState<InterviewDraft | null | undefined>(
-    process.env.NODE_ENV === "development" ? undefined : null,
+    process.env.NODE_ENV === "development" && !entry ? undefined : null,
   );
   const [selected, setSelected] = useState(false);
   useEffect(() => {
-    if (process.env.NODE_ENV !== "development") return;
+    if (process.env.NODE_ENV !== "development" || entry) return;
     const controller = new AbortController();
     async function load() {
       let item: InterviewDraft | null = null;
@@ -130,7 +179,7 @@ export default function Home() {
     }
     void load();
     return () => controller.abort();
-  }, []);
+  }, [entry]);
   if (local === undefined)
     return (
       <main className="mbounds" role="status">
@@ -145,23 +194,38 @@ export default function Home() {
       </main>
     );
   return (
-    <Workspace local={local} draft={selected && local ? local : undefined} />
+    <Workspace
+      entry={entry}
+      local={local}
+      draft={selected && local ? local : undefined}
+    />
   );
 }
 function Workspace({
+  entry,
   local,
   draft,
 }: {
+  entry?: PracticeEntry;
   local: InterviewDraft | null;
   draft?: InterviewDraft;
 }) {
   const runtime = useMemo(
-    () => (draft ? createOrientation(draft) : ambulance),
-    [draft],
+    () =>
+      entry
+        ? createOrientation(undefined, entry)
+        : draft
+          ? createOrientation(draft)
+          : ambulance,
+    [draft, entry],
   );
   const { state, send, reset, notice, recovered, receipt } = useAttempt(
     runtime,
-    draft ? "rescuelab:local:" + draft.hash : "rescuelab:ambulance:1.1",
+    entry
+      ? "rescuelab:practice:" + entry.id + ":" + entry.version
+      : draft
+        ? "rescuelab:local:" + draft.hash
+        : "rescuelab:ambulance:1.1",
   );
   const { phase, seen } = state;
   const [dark, setDark] = useState(false);
@@ -269,21 +333,45 @@ function Workspace({
       </div>
       <main className="mbounds">
         {notice && <div role="alert">{notice}</div>}
-        {local && ready && (
+        {(local || catalog.length > 0) && ready && (
           <div
             className="scenarioSwitch"
             role="group"
             aria-label="Choose scenario"
           >
-            <a href="/ambulance" aria-current={!draft ? "page" : undefined}>
+            <a
+              href="/ambulance"
+              aria-current={!draft && !entry ? "page" : undefined}
+            >
               Patient orientation
             </a>
-            <a
-              href="/ambulance?draft=1"
-              aria-current={draft ? "page" : undefined}
-            >
-              {local.title} · Pending validation
-            </a>
+            {catalog.map((item) => (
+              <a
+                key={item.id}
+                aria-current={item === entry ? "page" : undefined}
+                href={
+                  "/ambulance?case=" +
+                  encodeURIComponent(item.id) +
+                  "&version=" +
+                  encodeURIComponent(item.version)
+                }
+              >
+                Orientation · {item.id} · v{item.version}
+              </a>
+            ))}
+            {local && (
+              <a
+                href="/ambulance?draft=1"
+                aria-current={draft ? "page" : undefined}
+              >
+                {local.title} · Pending validation
+              </a>
+            )}
+          </div>
+        )}
+        {entry && (
+          <div className="draftBanner">
+            Synthetic orientation · {entry.id} · v{entry.version} · Unscored
           </div>
         )}
         {draft && (

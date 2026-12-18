@@ -288,6 +288,8 @@ Recommendation: accept the feature work and keep M3A verification open. See the 
 
 ## M3A local verification
 
+Recorded in [ec582ac — fix: improve M3A accessibility and verify recovery and performance](https://github.com/kano96/rescuelab/commit/ec582ac0a65451d1bdef19991eaa3112d24bf2a9). GitHub main matched the full commit at push time. The 11 changed files cover the interface, tests and documentation. The private review directory stayed excluded. Results below come from the implementation run.
+
 2026-12-18 · Local working tree based on 794c38c. Synthetic orientation only. Lint, type checking, 24 unit tests, production build and all 25 Chrome tests passed. No clinical approval, AWS operations, deployment or participant sessions.
 
 1. **Keyboard and layout.** The [practice suite](../../tests/practice.spec.ts) navigated from landing to retry by keyboard, including signal loss, reconnect, note entry, pause, reload, resume, filtering and slider controls. Focus stays on the test control and moves to reconnect after signal loss. The timeline uses one tab stop and supports arrows, Home and End. Status updates exclude repetitive countdowns. Layout checks covered 320, 768 and 1366 px, both practice themes, long content and review. The accessibility suite also covered 200% zoom. Fixed narrow toolbar wrapping and split timestamps. Actual speech output remains unverified.
@@ -304,3 +306,17 @@ All local samples fell below 3 s entry and 200 ms feedback. Cold starts, the lan
 4. **Pilot preparation.** The internal automated walkthrough exercised the five [script](../M3A_USABILITY.md) task groups from asking a question through retry. It checks interface behavior only. Comprehension, confusion and independent completion require consenting participants and separate authorization. No recruitment occurred.
 
 Local automated checks are complete. Keep manual verification open for screen reader speech and representative device/network measurements. Clinical review remains a separate release gate.
+
+### M3B readiness review
+
+2026-12-18 · HEAD and the local origin/main reference matched ec582ac. The [offline selector](../../src/scenarios/review.ts) has [unit coverage](../../tests/ambulance.test.ts) but no guest application caller. The next gap is verifying what reaches the guest across navigation, reload and retry. See the [proposed local scope](../ROADMAP.md#m3b-local-integration). T08 remains open with zero approved clinical cases. Documentation review only. No tests rerun, clinical data added, AWS access or deployment.
+
+### M3B local rehearsal
+
+2026-12-18 · Working tree based on ec582ac. Owner authorized synthetic local integration only. No clinical cases approved. No AWS operations or deployment.
+
+- The [offline projection](../../src/scenarios/review.ts) exports only ID and version from a current match. The [test builder](../../scripts/catalog-test.ts) substitutes that projection in a temporary copy. The abstract switch bundle exercises selection only. Its identity drives the existing unscored orientation, with no clinical behavior or monitor readings.
+- Both [isolated Chrome tests](../../tests/catalog.spec.ts) passed. Missing, withdrawn, modified, older and ambiguous selections remained unavailable with saved attempts. The matching entry survived interview, equipment use, pause and reload. The debrief equipment reference and message matched engine replay. Retry retained the version and cleared earlier actions.
+- The isolated scan found the intended synthetic marker and no known private or rejected markers across 65 files. The ordinary build cleared the temporary copies. Its 55 scanned browser assets and prerendered files contained none of the listed markers, including the synthetic ID. This is a targeted check, not a general secret scanner.
+- Availability is evaluated against the catalog shipped with the build. Test withdrawal by excluding the entry before building. A future clinical release needs a process for updating distributed catalogs and invalidating old versions. No live revocation service exists.
+- Ordinary regression results were 25/25 unit tests and 26/26 Chrome tests. Lint, type checking and production build passed. T08, representative device checks, screen reader speech and participant testing remain open.

@@ -241,63 +241,7 @@ test("No arbitrary clinical inputs, duplicate observations or premature disclosu
     "timeout",
   );
 });
-const sample = {
-  schema: 1,
-  id: "fixture",
-  version: "1.0.0",
-  sources: [{ id: "s", edition: "fixture", section: "A" }],
-  actions: [{ id: "a", source: "s", label: "toggle" }],
-  observations: [{ id: "o", initial: "off", unit: "flag", source: "s" }],
-  disclosures: [
-    { id: "d", action: "a", observation: "o", rule: "show", source: "s" },
-  ],
-  transitions: [
-    {
-      id: "t",
-      action: "a",
-      observation: "o",
-      timing: "on toggle",
-      change: "on",
-      source: "s",
-    },
-  ],
-  criteria: [{ id: "c", action: "a", source: "s", evidence: "toggle event" }],
-  traces: ["baseline", "adverse", "alternative"].map((id) => ({
-    id,
-    source: "s",
-    transition: "t",
-    criterion: "c",
-    expected: "on",
-    terminal: "end",
-  })),
-};
-
-function pack(id: string) {
-  const path = {
-    steps: [
-      { seq: 1, action: "start", time: 0, visible: null, message: "start" },
-      { seq: 2, action: "a", time: 0, visible: "on", message: "switch on" },
-      { seq: 3, action: "end", time: 0, visible: "on", message: "end" },
-    ],
-    terminal: "end",
-    score: 100,
-    evidence: { c: 2 },
-  };
-  return {
-    content: JSON.stringify({ ...sample, id }),
-    traces: JSON.stringify({
-      id,
-      caseVersion: sample.version,
-      version: "1.0.0",
-      schema: 1,
-      timeUnit: "seconds",
-      paths: { baseline: path, adverse: path, alternative: path },
-    }),
-    engine: "1.0.0",
-    model: "1.0.0",
-    rubric: "1.0.0",
-  };
-}
+import { sample, pack, rehearsalCatalog } from "./catalogFixture";
 test("Only a matching private approval passes the offline structural gate", () => {
   const bundle = pack("fixture");
   const record = {
@@ -401,4 +345,24 @@ test("Offline selection returns only exact current cases and no private metadata
   });
   assert.deepEqual(selectPracticeCases(candidates, decisions), []);
   assert.deepEqual(selectPracticeCases(candidates, new Map()), []);
+});
+
+test("Catalog projects only current identity and replay rejects foreign attempts", () => {
+  const entries = rehearsalCatalog();
+  assert.deepEqual(entries, [{ id: "m3b-synthetic", version: "1.0.0" }]);
+  const runtime = createOrientation(undefined, entries[0]);
+  const state = runtime.transition(runtime.initial(), {
+    key: "s",
+    action: "start",
+  }).state;
+  const snapshot = runtime.snapshot(state);
+  assert.deepEqual(runtime.replay(snapshot), state);
+  assert.throws(() => a.replay(snapshot));
+  for (const change of [{ id: "other" }, { version: "1.0.1" }]) {
+    assert.throws(() =>
+      createOrientation(undefined, { ...entries[0], ...change }).replay(
+        snapshot,
+      ),
+    );
+  }
 });

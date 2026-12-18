@@ -60,13 +60,16 @@ export function available(seen: Fields["seen"], condition: string) {
       : seen.some((id) => id === condition))
   );
 }
-export function createOrientation(draft?: InterviewDraft) {
+export function createOrientation(
+  draft?: InterviewDraft,
+  variant?: Readonly<{ id: string; version: string }>,
+) {
   const runtime = createEngine({
     contract: {
       scenario: draft
         ? "local-interview-" + draft.hash
-        : "ambulance-orientation",
-      version: draft?.version ?? "1.1.0",
+        : (variant?.id ?? "ambulance-orientation"),
+      version: draft?.version ?? variant?.version ?? "1.1.0",
       rubric: null,
       seed: 0,
     },

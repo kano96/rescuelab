@@ -150,3 +150,21 @@ export function selectPracticeCases(
   }
   return [...selected];
 }
+
+// Project an explicit allowlist. No case payload or private fields cross this boundary.
+export function guestCatalog(
+  candidates: readonly ReviewBundle[],
+  decisions: ReadonlyMap<string, unknown>,
+) {
+  return selectPracticeCases(candidates, decisions)
+    .map((content) => {
+      const { id, version } = inspectCase(content);
+      return { id, version };
+    })
+    .filter(
+      ({ id }) =>
+        /^[a-z][a-z0-9-]{0,63}$/.test(id) &&
+        id !== "ambulance-orientation" &&
+        !id.startsWith("local-interview-"),
+    );
+}

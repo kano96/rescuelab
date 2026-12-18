@@ -67,12 +67,16 @@ For the offline M2B rehearsal, run `npm run review:demo` and open `.local-review
 npm run typecheck
 npm run lint
 npm test
+npm run test:catalog
 npm run build
+npm run review:assets
 npm run test:e2e
 npm start
 ```
 
 The browser suite launches the production build on loopback port 3196 and uses installed Chrome. Set `PW_CHANNEL=msedge` to select Edge. Stop any development server before testing a production build. The production server defaults to loopback port 3000. No publishing or AWS setup is part of these scripts.
+
+The M3B catalog test builds a temporary copy under `.next/catalog-*` with one synthetic orientation variant. It checks browser assets and runs the catalog journey on the same test port. Run it separately from the ordinary browser suite and before the ordinary build, which clears the temporary copy. The normal catalog stays empty. A link with an unavailable case ID or version returns to orientation through an explicit link. Never add private decisions or draft bundles to the guest catalog.
 
 ## Implementation
 

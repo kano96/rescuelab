@@ -98,6 +98,17 @@ Begin clinical work after reviewer confirmation and agreement on the first case.
 
 **M3 completion.** After T08 passes, connect the eligible case selection to the guest journey and test exclusion of missing, withdrawn and stale approvals. Verify one approved case from briefing through retry on a separately authorized preview (T05). Local checks can proceed without AWS. T05 is deferred and is not a prerequisite for local T08 sign-off.
 
+### M3B local integration
+
+**CONFIRMED scope.** The owner authorized the four local checks following [M3A automated verification](evidence/LOG.md#m3a-local-verification). See the [M3B rehearsal](evidence/LOG.md#m3b-local-rehearsal). Keep the existing orientation available and the clinical catalog empty.
+
+1. **Separate selection from display.** Exercise the existing offline selector with abstract bundles and test-only decisions. Define the minimum guest catalog fields. Keep the private register, reviewer references and rejected content out of browser assets. Never treat a test decision as clinical approval.
+2. **Test access across the guest journey.** With no eligible entries, offer the orientation. Verify that a direct link, stale selection or restored attempt cannot open a missing, withdrawn or changed case. Exercise a matching synthetic fixture in an isolated test build only.
+3. **Verify continuity through retry.** Carry the same case ID and version from briefing through interview, equipment, pause, recovery and debrief. Check event references against replay and confirm retry clears previous actions. Keep the demo monitor unmeasured and the review unscored.
+4. **Check the ordinary build.** Run unit and browser regressions, inspect generated files for private and test-only markers and record results. Keep real-device and screen reader checks open until performed. The participant pilot requires separate permission.
+
+After T08, connect one reviewed case to the real guest flow and repeat the checks against its signed versions and traces. T05 still requires separate authorization. Neither local fixtures nor a successful build close M3.
+
 ## Prioritized implementation backlog
 
 Dependencies refer to conceptual milestones, not completed tasks.
