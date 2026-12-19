@@ -109,6 +109,25 @@ Begin clinical work after reviewer confirmation and agreement on the first case.
 
 After T08, connect one reviewed case to the real guest flow and repeat the checks against its signed versions and traces. T05 still requires separate authorization. Neither local fixtures nor a successful build close M3.
 
+### M3B exit after local rehearsal
+
+The four local checks passed in [b341a51](evidence/LOG.md#m3b-local-rehearsal). The following work remains before full M3 acceptance.
+
+1. **Local withdrawal rehearsal passed.** See the [two-build checks](evidence/LOG.md#m4a-local-rehearsal-and-m3b-withdrawal). Before release, verify cache behavior on the actual host and agree on how to handle a withdrawal during an active run. Finish separate M3A screen reader and representative device checks.
+2. **With the reviewer (T08).** Complete the [M2B exit requirements](#m2b-exit-and-m3-preparation). Bind the actual reviewed model, disclosures, observations and rubric to the guest flow. Compare baseline, adverse and alternative outcomes, event references and replay with independent expectations. Record approval for the exact versions and hashes before inclusion.
+3. **After separate preview authorization (T05).** Verify guest entry through retry on one approved case, including recovery and exclusion of withdrawn versions. Record the tested build and results. Pilot participation remains separate under T16.
+
+### M4A local student experience
+
+**CONFIRMED local scope** under [FR-10](PRD.md). The owner authorized the four synthetic checks. See [rehearsal results](evidence/LOG.md#m4a-local-rehearsal-and-m3b-withdrawal). Preserve the guest journey and its current session recovery. Keep test identities and summaries in memory, isolated from the ordinary build.
+
+1. **Minimal summary.** Project a completed synthetic attempt into an attempt ID, scenario ID and version, engine version, UTC completion time, simulated duration in milliseconds and terminal reason. Keep unscored attempts unscored. Exclude draft content, free text, patient details and event logs. Test time conversion, duplicate completion and retry as a distinct attempt.
+2. **Session rehearsal.** Simulate two students, guest mode, expiry and sign-out through a test adapter. Collect no credentials. Derive ownership from the simulated session. Never import a guest attempt automatically. Clear private views on sign-out, expiry or account change.
+3. **Private dashboard prototype.** Show only the current student's synthetic summaries, with empty, loading and error states. Offer a fresh practice only for an available version. Check keyboard navigation, narrow layouts and both themes. Guest practice must remain usable if the adapter fails.
+4. **Isolation tests.** Deny guest reads, foreign IDs and stale sessions at the adapter boundary. Test back navigation, late responses after account changes and reload without persistence. Run browser and asset checks on the ordinary build. Repeat authorization tests against the actual backend before release.
+
+**T13 remains P0.** Real sign-in and storage depend on T05, T06 and owner decisions on provider, notice, retention and deletion. The proposed 90 days remain unapproved. Require server-enforced ownership and deletion tests before real student data. Deferral needs explicit owner approval. Keep T12 live AI off pending T08, T11 and separate safety and cost approval. No cloud provisioning or pilot recruitment is part of M4A.
+
 ## Prioritized implementation backlog
 
 Dependencies refer to conceptual milestones, not completed tasks.

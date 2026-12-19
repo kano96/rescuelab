@@ -15,8 +15,9 @@
     "review:demo": "tsx scripts/rehearse.ts",
     "review:assets": "tsx scripts/check-review-assets.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/engine.test.ts tests/ambulance.test.ts tests/review.test.ts",
-    "test:catalog": "tsx scripts/catalog-test.ts",
+    "test": "tsx --test tests/engine.test.ts tests/ambulance.test.ts tests/review.test.ts tests/student.test.ts",
+    "test:catalog": "npm run build && tsx scripts/catalog-test.ts",
+    "preview:student": "tsx scripts/catalog-test.ts --preview",
     "test:e2e": "playwright test"
   },
   "dependencies": {

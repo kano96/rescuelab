@@ -14,6 +14,11 @@ for (const path of [
   "package.json",
 ])
   cpSync(path, join(dir, path), { recursive: true });
+mkdirSync(join(dir, "src/app/student"));
+writeFileSync(
+  join(dir, "src/app/student/page.tsx"),
+  'export {default} from "../../rehearsal/StudentLab";',
+);
 writeFileSync(
   join(dir, "src/scenarios/catalog.ts"),
   'import type { PracticeEntry } from "./practiceEntry";\nexport const catalog: readonly PracticeEntry[] = ' +
@@ -41,4 +46,21 @@ run(
   ],
   dir,
 );
-run(["node_modules/@playwright/test/cli.js", "test", "tests/catalog.spec.ts"]);
+if (process.argv.includes("--preview")) {
+  run([
+    "node_modules/next/dist/bin/next",
+    "start",
+    dir,
+    "-H",
+    "127.0.0.1",
+    "-p",
+    "3189",
+  ]);
+} else {
+  run([
+    "node_modules/@playwright/test/cli.js",
+    "test",
+    "tests/catalog.spec.ts",
+    "tests/student.spec.ts",
+  ]);
+}

@@ -3,7 +3,14 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 const isolated = process.argv.includes("--rehearsal");
 const markers = [
-  ...(isolated ? [] : ["m3b-synthetic"]),
+  ...(isolated
+    ? []
+    : [
+        "m3b-synthetic",
+        "Student sandbox",
+        "Simulated sign-in",
+        "Simulate load error",
+      ]),
   "m3b-withdrawn",
   "m3b-stale",
   "m3b-missing",

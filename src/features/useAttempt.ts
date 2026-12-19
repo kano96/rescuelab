@@ -5,12 +5,12 @@ import { ActiveClock } from "../lib/clock";
 import { useMemo } from "react";
 export function useAttempt<State extends Session<string, object>>(
   runtime: Runtime<State>,
-  storageKey: string,
+  storageKey: string | null,
 ) {
   type Action = State["events"][number]["action"];
   const { initial, transition } = runtime;
   const { save, restore } = useMemo(
-    () => checkpoint(runtime, storageKey),
+    () => checkpoint(runtime, storageKey ?? ""),
     [runtime, storageKey],
   );
   const current = useRef<State>(initial());
@@ -23,6 +23,7 @@ export function useAttempt<State extends Session<string, object>>(
     (s: State) => {
       current.current = s;
       render(s);
+      if (storageKey === null) return;
       try {
         save(sessionStorage, s.phase === "ready" ? null : s);
       } catch {
@@ -31,7 +32,7 @@ export function useAttempt<State extends Session<string, object>>(
         );
       }
     },
-    [save],
+    [save, storageKey],
   );
   const issue = useCallback(
     (action: Action, seconds?: number) => {
@@ -77,6 +78,7 @@ export function useAttempt<State extends Session<string, object>>(
   }
   useEffect(() => {
     function load() {
+      if (storageKey === null) return;
       try {
         const raw = sessionStorage.getItem(storageKey);
         if (raw) {

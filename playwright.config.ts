@@ -14,12 +14,23 @@ export default defineConfig({
     reducedMotion: "reduce",
     trace: "retain-on-failure",
   },
-  webServer: {
-    command: isolated
-      ? "npm start -- -p 3196 " + isolated
-      : "npm start -- -p 3196",
-    url: baseURL,
-    reuseExistingServer: false,
-    env: { NEXT_TELEMETRY_DISABLED: "1" },
-  },
+  webServer: [
+    ...(isolated
+      ? [
+          {
+            command: "npm start -- -p 3197",
+            url: "http://127.0.0.1:3197",
+            reuseExistingServer: false,
+          },
+        ]
+      : []),
+    {
+      command: isolated
+        ? "npm start -- -p 3196 " + isolated
+        : "npm start -- -p 3196",
+      url: baseURL,
+      reuseExistingServer: false,
+      env: { NEXT_TELEMETRY_DISABLED: "1" },
+    },
+  ],
 });

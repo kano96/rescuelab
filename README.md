@@ -76,11 +76,21 @@ npm start
 
 The browser suite launches the production build on loopback port 3196 and uses installed Chrome. Set `PW_CHANNEL=msedge` to select Edge. Stop any development server before testing a production build. The production server defaults to loopback port 3000. No publishing or AWS setup is part of these scripts.
 
-The M3B catalog test builds a temporary copy under `.next/catalog-*` with one synthetic orientation variant. It checks browser assets and runs the catalog journey on the same test port. Run it separately from the ordinary browser suite and before the ordinary build, which clears the temporary copy. The normal catalog stays empty. A link with an unavailable case ID or version returns to orientation through an explicit link. Never add private decisions or draft bundles to the guest catalog.
+The catalog suite builds the ordinary app and an isolated copy under `.next/catalog-*`. It serves the isolated build on loopback 3196 and the replacement catalog on 3197 during tests. Run the ordinary build afterwards to clear temporary copies. The ordinary catalog stays empty. No private decisions or draft bundles belong in the guest catalog.
+
+### Local student rehearsal
+
+With port 3189 free, run `npm run preview:student` and open [Student sandbox](http://127.0.0.1:3189/student). Stop this preview before rebuilding or switching back to `npm run dev`. The ordinary build omits this route. The preview excludes the private interview.
+
+1. Choose Alex, start practice and finish the synthetic orientation. Open the debrief, then Dashboard. Try again from the debrief to add another run.
+2. Switch to Sam and check that Alex’s summaries are hidden. Simulate a load error and retry or continue as a guest.
+3. Switching profiles or signing out hides the previous view. Returning to the same profile in this page restores its summaries. Reloading or leaving the page clears them. The simulated session expires after 15 minutes, including during practice. Guest checkpoints remain separate.
+
+The exercise uses no credentials or durable student storage. Anyone using the preview can choose either fictional profile. Do not use real student information.
 
 ## Implementation
 
-- [Ambulance workspace](src/app/ambulance/page.tsx) and [orientation rules](src/engine/ambulance.ts) use a local fictional illustration generated with OpenAI ImageGen.
+- [Ambulance workspace](src/app/ambulance/Practice.tsx) and [orientation rules](src/engine/ambulance.ts) use a local fictional illustration generated with OpenAI ImageGen.
 - The [engine](src/engine/engine.ts) shares lifecycle and replay with [Signal Ridge](http://127.0.0.1:3189/signal-ridge). Its [radio rules](src/engine/radio.ts) and [workspace](src/features/Workspace.tsx) remain isolated.
 - The [private review worksheet template](docs/CLINICAL_REVIEW_TEMPLATE.md) explains the offline format and outstanding review steps.
 - [Clock](src/lib/clock.ts) and [checkpoint storage](src/lib/session.ts) isolate browser concerns.

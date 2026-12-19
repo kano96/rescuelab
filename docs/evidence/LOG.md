@@ -313,6 +313,8 @@ Local automated checks are complete. Keep manual verification open for screen re
 
 ### M3B local rehearsal
 
+Recorded in [b341a51 — feat: prepare M3B versioned scenario catalog and guest journey safeguards](https://github.com/kano96/rescuelab/commit/b341a51b25f0f4ffa860e10d96556f300b3af5fb). GitHub main matched the full commit at push time. The 15 changed files excluded the private review directory. Test counts below are from the implementation run.
+
 2026-12-18 · Working tree based on ec582ac. Owner authorized synthetic local integration only. No clinical cases approved. No AWS operations or deployment.
 
 - The [offline projection](../../src/scenarios/review.ts) exports only ID and version from a current match. The [test builder](../../scripts/catalog-test.ts) substitutes that projection in a temporary copy. The abstract switch bundle exercises selection only. Its identity drives the existing unscored orientation, with no clinical behavior or monitor readings.
@@ -320,3 +322,19 @@ Local automated checks are complete. Keep manual verification open for screen re
 - The isolated scan found the intended synthetic marker and no known private or rejected markers across 65 files. The ordinary build cleared the temporary copies. Its 55 scanned browser assets and prerendered files contained none of the listed markers, including the synthetic ID. This is a targeted check, not a general secret scanner.
 - Availability is evaluated against the catalog shipped with the build. Test withdrawal by excluding the entry before building. A future clinical release needs a process for updating distributed catalogs and invalidating old versions. No live revocation service exists.
 - Ordinary regression results were 25/25 unit tests and 26/26 Chrome tests. Lint, type checking and production build passed. T08, representative device checks, screen reader speech and participant testing remain open.
+
+### M3B exit and M4 readiness review
+
+2026-12-18 · Before documentation edits, HEAD and the local origin/main reference matched b341a51. The four local rehearsal checks passed. The [ordinary catalog](../../src/scenarios/catalog.ts) remains empty. Neither the synthetic identity nor its successful replay establishes clinical validity. T08 still requires one signed case and T05 remains deferred.
+
+The [M4A proposal](../ROADMAP.md#m4a-local-student-experience) covers synthetic student summaries and access tests in memory. No sign-in or dashboard route exists yet. T13 remains open. No retention period, provider, live AI or cloud work was authorized by this review. Documentation only. No application tests rerun, AWS access or deployment.
+
+### M4A local rehearsal and M3B withdrawal
+
+2026-12-18 · Working tree based on b341a51. Owner authorized local rehearsal only. No clinical content added, participant data, credentials, cloud resources, AWS operations or deployment.
+
+- [Student adapter](../../src/rehearsal/students.ts) and [unit checks](../../tests/student.test.ts). Replayed completed synthetic attempts produce a minimal summary with UTC completion, elapsed milliseconds, version identifiers and terminal reason. Duplicate notification of the same completed state creates one row. Retry creates another. Guest reads, foreign IDs, expired or forged tickets and late responses were rejected.
+- [Isolated dashboard](../../src/rehearsal/StudentLab.tsx). Two selectable fictional identities, 15-minute simulated expiry and a 300 ms simulated load delay are rehearsal choices only. Profile switches and sign-out hide prior summaries. Reload or navigation away clears the in-memory history. Student runs bypass session storage. Guest recovery survived student practice. No real authentication, persistence or retention policy was established.
+- [Chrome coverage](../../tests/student.spec.ts) included light and dark modes, 320 px reflow, keyboard activation, switching, sign-out, expiry, retry, error handling, guest fallback, back navigation and reload. The ordinary build returned 404 for /student and an empty catalog. The isolated preview was also opened at 127.0.0.1:3189/student in Chrome.
+- **Withdrawal.** Playwright served a synthetic build and a second ordinary build with the entry absent. It requested the old link on the replacement build and routed catalog requests from the loaded synthetic app to the replacement response. Start, recovered resume, retry and reload were blocked. A failed catalog request also prevented student practice while default guest orientation remained available. Checks run before mounting a selected practice, on visibility restoration and cached page return, and before start, resume or retry. Refresh to obtain the latest catalog after a block. An uninterrupted foreground run has no push revocation. Hosting caches and real withdrawal policy remain unverified.
+- **Results.** Lint, TypeScript, both builds, 27 unit tests, 6 isolated Chrome checks and 27 ordinary Chrome checks passed. Targeted marker scans passed across 74 isolated and 56 ordinary files. These checks cover the local adapter only. Repeat access tests with server identity and storage policies before accepting T13. T08 and T05 remain open.
