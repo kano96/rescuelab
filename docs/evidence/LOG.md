@@ -331,6 +331,8 @@ The [M4A proposal](../ROADMAP.md#m4a-local-student-experience) covers synthetic 
 
 ### M4A local rehearsal and M3B withdrawal
 
+Recorded in [2d660f8 — feat: add M4A student dashboard rehearsal and scenario withdrawal safeguards](https://github.com/kano96/rescuelab/commit/2d660f814ea7de53f9cc3cdb813ccf28a6991ad3). GitHub main matched the full commit at push time. The 17 changed files excluded private review material and generated test output. Results below come from the implementation run.
+
 2026-12-18 · Working tree based on b341a51. Owner authorized local rehearsal only. No clinical content added, participant data, credentials, cloud resources, AWS operations or deployment.
 
 - [Student adapter](../../src/rehearsal/students.ts) and [unit checks](../../tests/student.test.ts). Replayed completed synthetic attempts produce a minimal summary with UTC completion, elapsed milliseconds, version identifiers and terminal reason. Duplicate notification of the same completed state creates one row. Retry creates another. Guest reads, foreign IDs, expired or forged tickets and late responses were rejected.
@@ -338,3 +340,21 @@ The [M4A proposal](../ROADMAP.md#m4a-local-student-experience) covers synthetic 
 - [Chrome coverage](../../tests/student.spec.ts) included light and dark modes, 320 px reflow, keyboard activation, switching, sign-out, expiry, retry, error handling, guest fallback, back navigation and reload. The ordinary build returned 404 for /student and an empty catalog. The isolated preview was also opened at 127.0.0.1:3189/student in Chrome.
 - **Withdrawal.** Playwright served a synthetic build and a second ordinary build with the entry absent. It requested the old link on the replacement build and routed catalog requests from the loaded synthetic app to the replacement response. Start, recovered resume, retry and reload were blocked. A failed catalog request also prevented student practice while default guest orientation remained available. Checks run before mounting a selected practice, on visibility restoration and cached page return, and before start, resume or retry. Refresh to obtain the latest catalog after a block. An uninterrupted foreground run has no push revocation. Hosting caches and real withdrawal policy remain unverified.
 - **Results.** Lint, TypeScript, both builds, 27 unit tests, 6 isolated Chrome checks and 27 ordinary Chrome checks passed. Targeted marker scans passed across 74 isolated and 56 ordinary files. These checks cover the local adapter only. Repeat access tests with server identity and storage policies before accepting T13. T08 and T05 remain open.
+
+### M4A exit and M4B readiness review
+
+2026-12-18 · HEAD and the local origin/main reference matched 2d660f8 before these edits. All four authorized M4A rehearsal objectives have evidence above. Recommend closing that local scope. FR-10 and T13 remain open for real accounts and private storage.
+
+The [adapter](../../src/rehearsal/students.ts) recognizes duplicate completion by object identity in memory. A reconstructed submission can have identical content and a different object identity. The [browser suite](../../tests/student.spec.ts) exercises expiration on the dashboard. Expiry during an active attempt and a delayed completion after switching profiles deserve separate checks before introducing a service boundary. These are coverage gaps, not observed leaks.
+
+See the [M4B proposal](../ROADMAP.md#m4b-local-service). No application tests rerun during this documentation review. No clinical content, authentication provider, retention period, deployment or AWS resources were added or approved.
+
+### M4B local service rehearsal
+
+2026-12-18 · Local working tree based on 2d660f8. The isolated builder adds a [loopback endpoint](../../src/rehearsal/endpoint.ts) and a [single-process service](../../src/rehearsal/service.ts). No provider credentials, real student data, cloud resources, deployment or new clinical content.
+
+- **Ownership.** Each rehearsal page gets a separate in-memory workspace. Selecting a fictional profile rotates the session token. The service resolves ownership from the session. Sign-out invalidates that session. A new sign-in on the same page can recover that profile’s undeleted summaries before workspace expiry. Expiry uses a 15-minute test interval. The minute sweep and request-time checks remove expired workspaces.
+- **Completion.** The endpoint bounds JSON to 64 KiB. The service checks the catalog and replays the versioned command sequence through the engine. It derives duration and reason, keeps a UTC timestamp and a digest alongside the summary, and discards raw commands. Replay checks consistency. It cannot prove who performed a valid command sequence or validate clinical performance.
+- **Retries and privacy.** The service issues a new ID at start. Matching repeats return the previous result. Conflicting reuse fails. Deletion removes the summary and digest without reopening the ID. The dashboard offers confirmation, cancellation, retry after an unconfirmed save and a list refresh after an unconfirmed deletion.
+- **Verification.** Lint, TypeScript, both builds, [28 unit and service tests](../../tests/student.test.ts) across the suite, [10 isolated Playwright checks](../../tests/student.spec.ts) and 27 ordinary Playwright checks passed. The ordinary app returned 404 for both student routes. Targeted scans passed across 75 isolated and 56 ordinary browser files. Chrome on port 3189 also completed a synthetic run and displayed the summary.
+- **Failure checks.** Covered foreign IDs, independent sessions, invalid ownership fields, expiry during a paused run, stale completion, oversized requests, incompatible or unavailable versions, conflicting retries, lost save and delete responses, a delayed resubmission after deletion and guest practice with the profile endpoint offline. No provider or database enforcement was tested. T13 remains open pending owner decisions and real access tests. T08 and T05 remain separate.

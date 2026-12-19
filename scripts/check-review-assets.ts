@@ -8,6 +8,7 @@ const markers = [
     : [
         "m3b-synthetic",
         "Student sandbox",
+        "/api/student",
         "Simulated sign-in",
         "Simulate load error",
       ]),

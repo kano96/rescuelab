@@ -84,9 +84,10 @@ With port 3189 free, run `npm run preview:student` and open [Student sandbox](ht
 
 1. Choose Alex, start practice and finish the synthetic orientation. Open the debrief, then Dashboard. Try again from the debrief to add another run.
 2. Switch to Sam and check that Alex’s summaries are hidden. Simulate a load error and retry or continue as a guest.
-3. Switching profiles or signing out hides the previous view. Returning to the same profile in this page restores its summaries. Reloading or leaving the page clears them. The simulated session expires after 15 minutes, including during practice. Guest checkpoints remain separate.
+3. Switch back to Alex. Delete one summary and confirm. If the response is lost, check the refreshed list. Use **Retry save** after a lost completion response to reuse the same attempt ID. **Try again** starts a new run.
+4. Switching profiles or signing out hides the previous view. Returning to the same profile on this page restores undeleted summaries. Each simulated sign-in starts a 15-minute session, including practice time. Reloading or leaving discards access and requests cleanup. If cleanup fails, the local process rejects expired sessions and removes them on the next request or minute sweep. Guest checkpoints remain separate.
 
-The exercise uses no credentials or durable student storage. Anyone using the preview can choose either fictional profile. Do not use real student information.
+Only the isolated build exposes the loopback-only student service at `/api/student`. It replays commands in memory and keeps a minimal summary and a digest to recognize retries. Stopping the process clears all records. Anyone using the preview can choose either fictional profile. Do not enter real student information. This rehearsal does not authenticate real people.
 
 ## Implementation
 

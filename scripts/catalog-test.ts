@@ -14,6 +14,11 @@ for (const path of [
   "package.json",
 ])
   cpSync(path, join(dir, path), { recursive: true });
+mkdirSync(join(dir, "src/app/api/student"), { recursive: true });
+writeFileSync(
+  join(dir, "src/app/api/student/route.ts"),
+  'export { POST } from "../../../rehearsal/endpoint";',
+);
 mkdirSync(join(dir, "src/app/student"));
 writeFileSync(
   join(dir, "src/app/student/page.tsx"),

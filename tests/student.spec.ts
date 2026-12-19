@@ -16,10 +16,113 @@ if (!process.env.CATALOG_TEST_DIR) {
   test("Ordinary build excludes the student sandbox", async ({ page }) => {
     expect((await page.goto("/student"))?.status()).toBe(404);
     expect(
+      (
+        await page.request.post("/api/student", { data: { op: "list" } })
+      ).status(),
+    ).toBe(404);
+    expect(
       await (await page.request.get("/practice-catalog.json")).json(),
     ).toEqual([]);
   });
 } else {
+  test("Local API enforces the session, request limits and independent clients", async ({
+    request,
+    baseURL,
+  }) => {
+    const send = (data: unknown) =>
+      request.post("/api/student", { data, headers: { origin: baseURL! } });
+    expect((await send({ op: "list" })).status()).toBe(401);
+    expect(
+      (
+        await send({ op: "login", lab: null, name: "Alex", extra: "bad" })
+      ).status(),
+    ).toBe(400);
+    expect(
+      (await send({ op: "login", name: "x".repeat(65536) })).status(),
+    ).toBe(413);
+    const a = await (
+      await send({ op: "login", lab: null, name: "Alex" })
+    ).json();
+    const b = await (
+      await send({ op: "login", lab: null, name: "Sam" })
+    ).json();
+    expect((await send({ ...b, token: a.token, op: "list" })).status()).toBe(
+      401,
+    );
+    expect((await send({ ...a, op: "list", owner: "Sam" })).status()).toBe(400);
+    expect((await send({ ...a, op: "logout" })).ok()).toBeTruthy();
+    expect((await send({ ...a, op: "begin" })).status()).toBe(401);
+    expect(await (await send({ ...b, op: "list" })).json()).toEqual([]);
+  });
+  test("Lost save response can be retried once and deletion survives switching", async ({
+    page,
+  }) => {
+    await page.goto("/student");
+    await button(page, "Continue as Alex").click();
+    await button(page, "Start practice").click();
+    await button(page, "Start simulation").click();
+    await button(page, "End").click();
+    let lost = false;
+    let delayed: unknown;
+    await page.route("**/api/student", async (route) => {
+      if (route.request().postDataJSON().op === "finish" && !lost) {
+        delayed = route.request().postDataJSON();
+        lost = true;
+        const response = await route.fetch();
+        expect(response.ok()).toBeTruthy();
+        await route.abort();
+      } else if (route.request().postDataJSON().op === "delete") {
+        expect((await route.fetch()).ok()).toBeTruthy();
+        await route.abort();
+      } else await route.continue();
+    });
+    await button(page, "View debrief").click();
+    await button(page, "Retry save").click();
+    await expect(page.getByText("Summary saved.")).toBeVisible();
+    await button(page, "Dashboard").click();
+    await expect(page.getByRole("listitem")).toHaveCount(1);
+    await button(page, "Delete summary").click();
+    await button(page, "Cancel").click();
+    await button(page, "Delete summary").click();
+    await button(page, "Confirm deletion").click();
+    await expect(page.getByText(/Deletion not confirmed/)).toBeVisible();
+    await expect(page.getByText(/No completed practices/)).toBeVisible();
+    const replay = await page.request.post("/api/student", {
+      headers: { origin: new URL(page.url()).origin },
+      data: delayed as object,
+    });
+    expect(replay.status()).toBe(404);
+    await button(page, "Switch to Sam").click();
+    await button(page, "Switch to Alex").click();
+    await expect(page.getByText(/No completed practices/)).toBeVisible();
+  });
+  test("Guest practice works when the profile service is offline", async ({
+    page,
+  }) => {
+    await page.route("**/api/student", (route) => route.abort());
+    await page.goto("/student");
+    await button(page, "Continue as Sam").click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Profile service unavailable",
+    );
+    await page.getByRole("link", { name: "Continue as guest" }).click();
+    await button(page, "Start simulation").click();
+    await expect(button(page, "Pause simulation")).toBeVisible();
+  });
+  test("Expiring mid-practice removes the workspace and active session", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto("/student", { waitUntil: "networkidle" });
+    await button(page, "Continue as Alex").click();
+    await button(page, "Start practice").click();
+    await button(page, "Start simulation").click();
+    await button(page, "Pause simulation").click();
+    await expect(button(page, "Resume")).toBeVisible();
+    await page.clock.fastForward(901000);
+    await expect(page.getByText(/Session expired/)).toBeVisible();
+    await expect(button(page, "Resume")).toHaveCount(0);
+  });
   test("Catalog failure blocks a new student practice but leaves guest mode available", async ({
     page,
   }) => {
@@ -128,7 +231,7 @@ if (!process.env.CATALOG_TEST_DIR) {
     await expect(page.getByText(/No completed practices/)).toBeVisible();
     await fits();
     await button(page, "Simulate load error").press("Enter");
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Continue as guest" }),
     ).toHaveAttribute("href", "/ambulance");
@@ -139,7 +242,7 @@ if (!process.env.CATALOG_TEST_DIR) {
     await expect(button(page, "Start practice")).toHaveCount(0);
     await button(page, "Continue as Alex").click();
     await button(page, "Simulate load error").click();
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
     await page.getByRole("link", { name: "Continue as guest" }).click();
     await expect(button(page, "Start simulation")).toBeVisible();
   });

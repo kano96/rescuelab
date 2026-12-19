@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Activity,
   ArrowRight,
@@ -10,77 +10,188 @@ import {
   Sun,
 } from "lucide-react";
 import { Workspace } from "../app/ambulance/Practice";
+import { createOrientation } from "../engine/ambulance";
 import { catalog } from "../scenarios/catalog";
 import { availableNow } from "../features/availability";
-import {
-  createStudents,
-  sessionMs,
-  type Ticket,
-  type Summary,
-  type Student,
-} from "./students";
+import { sessionMs, type Summary, type Student } from "./students";
 import "./student.css";
 
 const entry = catalog[0];
+
+type Ticket = { name: Student; token: string; lab: string };
+class SessionExpired extends Error {}
+async function post<T>(payload: object, keepalive = false): Promise<T> {
+  const response = await fetch("/api/student", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+    keepalive,
+    signal: AbortSignal.timeout(5000),
+  });
+  if (response.status === 401) throw new SessionExpired();
+  if (!response.ok) throw Error("Request failed");
+  return response.json();
+}
 export default function StudentLab() {
-  const [store] = useState(() => createStudents(entry));
+  const lab = useRef<string | null>(null);
+  const active = useRef<Ticket | null>(null);
+  const changeId = useRef(0);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [run, setRun] = useState(false);
   const [dark, setDark] = useState(false);
   const [expired, setExpired] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [refresh, setRefresh] = useState(0);
 
   const [result, setResult] = useState<
     { rows: Summary[]; available: boolean } | "error" | null
   >(null);
-  function change(name?: Student) {
-    store.signOut();
-    setResult(null);
+
+  const reset = useCallback(() => {
+    active.current = null;
+    setTicket(null);
     setRun(false);
-    setExpired(false);
+    setResult(null);
     setOffline(false);
-    setTicket(name ? store.signIn(name) : null);
+    setProblem("");
+    setDeleting(null);
+    setExpired(false);
+  }, []);
+  const expire = useCallback(() => {
+    changeId.current++;
+    lab.current = null;
+    reset();
+    setExpired(true);
+  }, [reset]);
+  async function change(name?: Student) {
+    const current = ++changeId.current;
+    const old = active.current;
+    reset();
+    setBusy(true);
+    try {
+      if (name) {
+        const session = await post<{ lab: string; token: string }>({
+          op: "login",
+          lab: lab.current,
+          name,
+        });
+        if (current !== changeId.current) {
+          void post({ op: "clear", lab: session.lab }, true).catch(() => {});
+          return;
+        }
+        lab.current = session.lab;
+        active.current = { ...session, name };
+        setTicket(active.current);
+      } else if (old)
+        await post({ op: "logout", lab: old.lab, token: old.token });
+    } catch (error) {
+      if (error instanceof SessionExpired) expire();
+      else
+        setProblem(
+          "Profile service unavailable. Try again or continue as a guest.",
+        );
+    } finally {
+      setBusy(false);
+    }
   }
+  const request = useCallback(
+    async function request<T>(
+      session: Ticket,
+      op: string,
+      fields: object = {},
+    ) {
+      try {
+        const result = await post<T>({
+          op,
+          lab: session.lab,
+          token: session.token,
+          ...fields,
+        });
+        if (active.current !== session) throw Error("Profile changed");
+        return result;
+      } catch (error) {
+        if (error instanceof SessionExpired && active.current === session)
+          expire();
+        throw error;
+      }
+    },
+    [expire],
+  );
   useEffect(() => {
-    const clear = () => store.clear();
+    const clear = () => {
+      if (lab.current)
+        void post({ op: "clear", lab: lab.current }, true).catch(() => {});
+      expire();
+    };
     window.addEventListener("pagehide", clear);
     return () => window.removeEventListener("pagehide", clear);
-  }, [store]);
+  }, [expire]);
   useEffect(() => {
     if (!ticket) return;
-    const expire = () => {
-      store.signOut();
-      setTicket(null);
-      setRun(false);
-      setExpired(true);
-      setResult(null);
-      setOffline(false);
-    };
-    const timer = setTimeout(expire, sessionMs);
-    window.addEventListener("pagehide", expire);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("pagehide", expire);
-    };
-  }, [ticket, store]);
+    const timer = setTimeout(() => {
+      if (active.current !== ticket) return;
+      void post({ op: "clear", lab: ticket.lab }).catch(() => {});
+      expire();
+    }, sessionMs);
+    return () => clearTimeout(timer);
+  }, [ticket, expire]);
   useEffect(() => {
     if (!ticket || run) return;
     let current = true;
-    const wait = new Promise<void>((resolve, reject) =>
-      setTimeout(() => (offline ? reject(Error("Offline")) : resolve()), 300),
-    );
-    void Promise.all([store.list(ticket, wait), availableNow(entry)]).then(
-      ([rows, available]) => {
-        if (current) setResult({ rows, available });
-      },
-      () => {
-        if (current) setResult("error");
-      },
-    );
+    const timer = setTimeout(() => {
+      if (offline) {
+        setResult("error");
+        return;
+      }
+      void Promise.all([
+        request<Summary[]>(ticket, "list"),
+        availableNow(entry),
+      ]).then(
+        ([rows, available]) => {
+          if (current && active.current === ticket)
+            setResult({ rows, available });
+        },
+        () => {
+          if (current && active.current === ticket) setResult("error");
+        },
+      );
+    }, 300);
     return () => {
       current = false;
+      clearTimeout(timer);
     };
-  }, [ticket, run, store, offline]);
+  }, [ticket, run, offline, request, refresh]);
+  async function remove(session: Ticket, id: string) {
+    setBusy(true);
+    setProblem("");
+    try {
+      await request(session, "delete", { id });
+      if (active.current === session) {
+        setResult((previous) =>
+          previous && previous !== "error"
+            ? {
+                ...previous,
+                rows: previous.rows.filter((row) => row.id !== id),
+              }
+            : previous,
+        );
+        setDeleting(null);
+      }
+    } catch {
+      if (active.current === session) {
+        setProblem("Deletion not confirmed. Check the refreshed history.");
+        setResult(null);
+        setDeleting(null);
+        setRefresh((value) => value + 1);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
   useEffect(() => {
     if (!run) document.querySelector("h1")?.focus();
   }, [ticket, run]);
@@ -94,13 +205,16 @@ export default function StudentLab() {
             setResult(null);
             setRun(false);
           },
-          complete: (state) => {
-            try {
-              store.complete(ticket, state);
-            } catch {
-              change();
-              setExpired(true);
-            }
+
+          begin: async () =>
+            (await request<{ id: string }>(ticket, "begin")).id,
+          complete: async (id, state) => {
+            if (!(await availableNow(entry)))
+              throw Error("Version unavailable");
+            await request(ticket, "finish", {
+              id,
+              snapshot: createOrientation(undefined, entry).snapshot(state),
+            });
           },
         }}
       />
@@ -139,9 +253,11 @@ export default function StudentLab() {
           {ticket ? ticket.name + "’s practice" : "Choose a practice profile"}
         </h1>
         <p>
-          Fictional profiles. Summaries stay in memory until you reload or leave
-          this page.
+          Fictional profiles only. The local service replays your actions and
+          keeps unscored summaries in memory. Delete them below. Reloading or
+          leaving clears access. This rehearsal expires after 15 minutes.
         </p>
+        {problem && <p role="alert">{problem}</p>}
         {expired && (
           <p role="status">Session expired. Choose a profile to continue.</p>
         )}
@@ -153,6 +269,7 @@ export default function StudentLab() {
                 <button
                   className="slPrimary"
                   key={name}
+                  disabled={busy}
                   onClick={() => change(name)}
                 >
                   Continue as {name}
@@ -231,6 +348,29 @@ export default function StudentLab() {
                           }
                         </span>
                         <b>Unscored</b>
+                        {deleting === row.id ? (
+                          <div className="slActions">
+                            <button
+                              disabled={busy}
+                              onClick={() => remove(ticket, row.id)}
+                            >
+                              Confirm deletion
+                            </button>
+                            <button
+                              disabled={busy}
+                              onClick={() => setDeleting(null)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            disabled={busy}
+                            onClick={() => setDeleting(row.id)}
+                          >
+                            Delete summary
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ol>

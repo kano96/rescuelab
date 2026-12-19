@@ -128,6 +128,19 @@ The four local checks passed in [b341a51](evidence/LOG.md#m3b-local-rehearsal). 
 
 **T13 remains P0.** Real sign-in and storage depend on T05, T06 and owner decisions on provider, notice, retention and deletion. The proposed 90 days remain unapproved. Require server-enforced ownership and deletion tests before real student data. Deferral needs explicit owner approval. Keep T12 live AI off pending T08, T11 and separate safety and cost approval. No cloud provisioning or pilot recruitment is part of M4A.
 
+**M4A exit recommendation.** Accept the [four local checks](evidence/LOG.md#m4a-exit-and-m4b-readiness-review) as complete for the fictional profiles. Keep the ordinary guest journey independent. The 15-minute simulated session is a test setting. The reviewer remains necessary for T08 and clinical results, independently of the student prototype.
+
+### M4B local service
+
+**CONFIRMED local scope** under T13. The owner authorized the four checks below with synthetic sessions and in-memory records only in the isolated build. Preserve ordinary guest recovery and keep the student rehearsal out of the ordinary build. No AWS, external identity provider, durable storage, real accounts or clinical inputs. See the [local evidence](evidence/LOG.md#m4b-local-service-rehearsal).
+
+1. **Session ownership.** Resolve the student from the simulated service session. Reject supplied owner IDs. Exercise two independent clients, guest and foreign reads, sign-out, expiration during practice and a delayed completion after a profile change. Confirm no previous student's summary appears.
+2. **Verified completion.** Validate a bounded submission against an available scenario and engine version. Replay accepted commands at the service boundary and derive the minimal unscored summary there. Reject incomplete, incompatible, altered or withdrawn submissions. Keep raw commands transient. Recheck the [architecture](ARCHITECTURE.md) before real persistence.
+3. **Safe retries.** Assign a stable attempt ID per run. Resubmitting a serialized copy with the same owner, ID and content must return one result, even after a lost response. Reject conflicting reuse. A deliberate retry gets a fresh ID even if every action matches.
+4. **Privacy and recovery.** Rehearse a plain-language notice and deletion of a fictional student's own summary. Check that another student's data survives, deleted rows stay absent after a delayed response and guest practice works during a service failure. Test expiration with an injected clock and a test-only interval. Repeat ordinary and isolated build checks.
+
+**Exit evidence.** Record unit, service and browser results, including rejected requests and both build scans. Before real persistence, the owner must decide provider, notice, retention and deletion scope under the [data model](DATA_MODEL.md#lifecycle-and-retention-proposals). T05, real server authorization and storage policy checks remain separate. No clinical validation or T13 release approval follows from local tests.
+
 ## Prioritized implementation backlog
 
 Dependencies refer to conceptual milestones, not completed tasks.

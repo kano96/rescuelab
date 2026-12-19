@@ -204,7 +204,11 @@ function Briefing({ entry }: { entry?: PracticeEntry }) {
   );
 }
 type PracticeProps = {
-  student?: { leave: () => void; complete: (state: Orientation) => void };
+  student?: {
+    leave: () => void;
+    begin: () => Promise<string>;
+    complete: (id: string, state: Orientation) => Promise<void>;
+  };
   entry?: PracticeEntry;
   local: InterviewDraft | null;
   draft?: InterviewDraft;
@@ -294,9 +298,32 @@ function Attempt({
           : "rescuelab:ambulance:1.1",
   );
   const { phase, seen } = state;
+  const attemptId = useRef("");
+  const [saveStatus, setSaveStatus] = useState<
+    "idle" | "saving" | "failed" | "saved"
+  >("idle");
+  const [retrySave, setRetrySave] = useState(0);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState(false);
   useEffect(() => {
-    if (phase === "complete") student?.complete(state);
-  }, [student, state, phase]);
+    if (!student || phase !== "complete") return;
+    let current = true;
+    void student.complete(attemptId.current, state).then(
+      () => {
+        if (current) setSaveStatus("saved");
+      },
+      () => {
+        if (current) setSaveStatus("failed");
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [student, state, phase, retrySave]);
+  const saving =
+    !!student &&
+    phase === "complete" &&
+    (saveStatus === "idle" || saveStatus === "saving");
 
   const [dark, setDark] = useState(false);
   const themeAction = dark ? "Switch to light mode" : "Switch to dark mode";
@@ -343,7 +370,21 @@ function Attempt({
   }
   function restart(start: boolean) {
     if (start) {
-      void gate(() => begin(true));
+      void gate(async () => {
+        if (student) {
+          setStarting(true);
+          setStartError(false);
+          try {
+            attemptId.current = await student.begin();
+          } catch {
+            setStartError(true);
+            return;
+          } finally {
+            setStarting(false);
+          }
+        }
+        begin(true);
+      });
       return;
     }
     pending.current?.abort();
@@ -351,6 +392,8 @@ function Attempt({
     begin(false);
   }
   function begin(start: boolean) {
+    setSaveStatus("idle");
+    setStartError(false);
     setDark(false);
     open(null);
     select("Interview");
@@ -399,7 +442,11 @@ function Attempt({
           </div>
           {ready || done ? (
             student ? (
-              <button className="mstatus" onClick={student.leave}>
+              <button
+                className="mstatus"
+                disabled={saving || starting}
+                onClick={student.leave}
+              >
                 Dashboard
               </button>
             ) : (
@@ -444,6 +491,11 @@ function Attempt({
       </div>
       <main className="mbounds">
         {notice && <div role="alert">{notice}</div>}
+        {startError && (
+          <p role="alert">
+            Practice could not start. Try again or return to the dashboard.
+          </p>
+        )}
         {!student && (local || catalog.length > 0) && ready && (
           <div
             className="scenarioSwitch"
@@ -514,7 +566,11 @@ function Attempt({
                     ? "Choose interview questions in any order. Explore the source notes and consider a follow-up question for each topic."
                     : "Meet a virtual patient, explore the monitor and record what you observe during a simulated ambulance ride."}
                 </p>
-                <button className="mcta" onClick={() => restart(true)}>
+                <button
+                  className="mcta"
+                  disabled={starting || saving}
+                  onClick={() => restart(true)}
+                >
                   Start simulation <ArrowRight size={20} />
                 </button>
                 <div className="mmeta">
@@ -567,6 +623,24 @@ function Attempt({
               {clock(state.time)}
             </div>
             <h1 tabIndex={-1}>Session debrief</h1>
+            {student &&
+              (saving ? (
+                <p role="status">Saving summary…</p>
+              ) : saveStatus === "failed" ? (
+                <div role="alert">
+                  Summary not confirmed.{" "}
+                  <button
+                    onClick={() => {
+                      setSaveStatus("saving");
+                      setRetrySave((n) => n + 1);
+                    }}
+                  >
+                    Retry save
+                  </button>
+                </div>
+              ) : (
+                <p role="status">Summary saved.</p>
+              ))}
             <p>
               {state.reason === "timeout"
                 ? "Practice time elapsed. "
@@ -588,11 +662,20 @@ function Attempt({
               </section>
             )}
             <div className="mcontrols">
-              <button className="mcta" onClick={() => restart(true)}>
+              <button
+                className="mcta"
+                disabled={starting || saving}
+                onClick={() => restart(true)}
+              >
                 <RotateCcw size={18} />
                 Try again
               </button>
-              <button onClick={() => restart(false)}>Back to briefing</button>
+              <button
+                disabled={starting || saving}
+                onClick={() => restart(false)}
+              >
+                Back to briefing
+              </button>
             </div>
           </div>
         ) : (
