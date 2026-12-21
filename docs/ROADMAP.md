@@ -193,6 +193,17 @@ Dependencies refer to conceptual milestones, not completed tasks.
 | T18 | P0 | Evidence and submission materials | T03,T17 | All official checklist items verified |
 | T19 | P0 | Submission and judging maintenance | T18 | Receipt, public availability plan |
 
+### M6A local submission preparation
+
+**CONFIRMED** for local work while clinical review continues. See the [evidence matrix](M6A_EVIDENCE.md) and [rehearsal](evidence/LOG.md#m6a-local-rehearsal). Keep drafts local and use only synthetic examples.
+
+1. Rehearse the README on a clean export of b6cd99e following the [M5B checks](M5B_CHECKLIST.md#remaining-local-checks). Record exact commands, outcomes and setup corrections.
+2. Map each submission requirement to a dated artifact, revision and status. Review license and attribution records and link sanitized Amplify skill evidence. Flag missing proof.
+3. Draft the English demo script and shot list. Time a local guest rehearsal through the briefing, simulation, debrief and retry. Reserve the approved clinical footage and public URL for later.
+4. Draft the English Builder Center article for #social-good. Explain the audience, architecture, deterministic replay and limitations. Leave clinical decisions, pilot counts, actual costs and unverified links explicitly pending.
+
+These drafts cannot close T18. T17 requires T16 and separate deployment approval. Verify the final public journey, evidence and links before publication or submission.
+
 ## Daily working protocol
 
 Open a small Codex task; scope and acceptance criteria; implement after owner approval; run relevant checks; report actual results and suggest commit message. Keep main deployable and work in small branches if desired. Record decisions in relevant docs; future ADR files may be added with approval. Collect screenshots, usage snapshots, notes and demo footage throughout rather than reconstructing evidence.

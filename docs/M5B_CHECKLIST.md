@@ -16,7 +16,9 @@
 
 Export with `git archive --format=zip -o snapshot.zip 71910b4` outside the source tree using Git's -C option or an absolute output path. Extract to a fresh directory. Run `npm ci --offline --no-audit --no-fund`, then lint, typecheck, test, test:catalog, review:assets and test:e2e via npm run. Repeat the Firefox sequence separately. Use a Git checkout for the additional verify:local rollback exercise.
 
-## M5B working tree based on 71910b4
+## M5B revision b6cd99e
+
+See the [commit record](evidence/LOG.md#m5b-exit-and-m6-readiness). The first row records pre-commit checks. Only the 34 tests, comparison and inventory were repeated on the committed tree.
 
 | Check | Result | Evidence and next action |
 |---|---|---|
@@ -28,6 +30,12 @@ Export with `git archive --format=zip -o snapshot.zip 71910b4` outside the sourc
 Run `npm run review:release` from the repository root. Use only the new directory printed by the command. Keep comparison.txt and inventory.json together with the revision and working tree status locally. A missing file or nonzero exit blocks acceptance. Each event pair lists the action, elapsed time, duration when applicable, disclosed signal, message and linked criteria. Final pairs include reason, score and event references. Null means no supporting event. Review any changed contract and fixture independently before changing the pins in scripts/handoff.ts. Never substitute clinical material.
 
 The archived lock SHA-256 was `b8adbed4f0c6c7380e4477acdcae767a61c65f525bcfeaa995d8fa1776d54089`. After CRLF normalization it matches the working lock `a831e9a58750890158d35819c4de012bebe2c46a6e25983aa7423c494f083bae`. The trace file also matched after normalization. M5B pins LF for both. npm warned about deprecated ESLint 9.39.5 and the esbuild 0.28.2 postinstall policy. Review both before upgrading or allowing scripts. No permission changes were made.
+
+## Remaining local checks
+
+1. **PASS** for the [clean b6cd99e rehearsal](evidence/LOG.md#m6a-local-rehearsal). Both Chrome suites and a timed Firefox guest route passed. The lock digest and three synthetic paths matched.
+2. Complete the physical phone and screen reader checks above. Record defects and repeat affected tasks after fixes.
+3. Resolve the advisory evidence gap above. Record the dated source and disposition of each relevant finding.
 
 ## Open gates across both revisions
 

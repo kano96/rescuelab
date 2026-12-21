@@ -411,3 +411,34 @@ The owner reports that clinical review is underway. No signed decision, particip
 2026-12-21 · The owner authorized four local objectives. The [revision checklist](../M5B_CHECKLIST.md) records the initial cache failure and successful offline reproduction of 71910b4 in a second fresh export. Both builds passed, with 13 isolated and 27 ordinary Chrome checks. A separate narrow Firefox smoke test passed. Phone, speech, pilot and advisory results remain unverified.
 
 The M5B working tree passed 34 tests, lint, types, build and the ordinary asset scan. The new local release command inventoried 448 lock entries and matched all three synthetic paths. The [pilot sheet](../M3A_USABILITY.md#blank-observation-sheet) remains blank. No private scenario, clinical approval, deployment, participant contact or cloud activity formed part of this exercise.
+
+### M5B exit and M6 readiness
+
+2026-12-21 · [b6cd99e — test: add M5B synthetic replay comparisons and release evidence](https://github.com/kano96/rescuelab/commit/b6cd99ea90726e320e05d1fd122461ae5b274a11) changed nine files. GitHub main matched the full SHA at push time. Before this documentation update the clean local HEAD and origin/main reference still matched.
+
+All 34 tests passed again on b6cd99e. The release command matched all three synthetic paths and inventoried 448 lock entries. Advisory status remains UNVERIFIED. The clean browser results above belong to 71910b4. No new build or browser run was performed during this review.
+
+Keep [M5B local verification](../M5B_CHECKLIST.md#remaining-local-checks) open. The pilot requires separate outreach authorization and consent. The owner reports ongoing clinical review. No approval is recorded. [M6A](../ROADMAP.md#m6a-local-submission-preparation) can prepare drafts while T16 and T17 remain open. No private case content, AWS access, deployment or publication was involved.
+
+### M6A local rehearsal
+
+2026-12-21 · [b6cd99e](https://github.com/kano96/rescuelab/commit/b6cd99ea90726e320e05d1fd122461ae5b274a11) on Windows, Node 24.24.0 and npm 11.21.3. Exported tracked files using `git archive --format=zip -o snapshot.zip b6cd99e` with the output in a fresh temporary folder. Expanded to an empty app directory. Neither node_modules nor .local-review was present. Disabled Next telemetry. Ran the following in order from the export.
+
+```sh
+npm ci --offline --no-audit --no-fund
+npm run review:release
+npm run typecheck
+npm run lint
+npm test
+npm run test:catalog
+npm run review:assets
+npm run test:e2e
+```
+
+All commands passed. The populated cache supplied 358 packages. The ESLint deprecation and esbuild postinstall policy warnings remain open. The [M5B lock digest](../M5B_CHECKLIST.md) matched byte for byte, 448 entries were inventoried and all three synthetic paths matched. Types, lint, 34 tests, ordinary and isolated builds, 13 isolated and 27 ordinary Chrome checks passed. The targeted ordinary scan found no known markers across 56 files. No Git rollback, development server or live advisory check was exercised in this archive.
+
+Chrome 159.0.8154.110 returned five warm samples per profile. Desktop entry ranged from 117 to 140 ms and feedback from 28 to 45 ms. Mobile emulation ranged from 420 to 561 ms and 40 to 42 ms respectively. No physical phone, speech or participant results are implied.
+
+**Timed guest rehearsal.** Firefox 162 in a fresh headless profile, 390 × 844 frame and reduced motion. A temporary local driver scheduled 16 clicks over 165 seconds and checked horizontal overflow before each. Briefing opened at 19.4 s, start at 36.4 s, signal loss at 64.4 s, debrief at 96.4 s, equipment filter at 103.4 s, retry at 119.4 s and a fresh connection at 123.4 s. All targets were available. The remaining time was held for narration and closing. These are scripted click offsets, not user performance or recorded video duration.
+
+The [matrix](../M6A_EVIDENCE.md), [shot list](../M6A_VIDEO.md) and [article](../M6A_ARTICLE.md) are local drafts. The README now separates archive verification from Git recovery and avoids a redundant build. Clinical approval, rights evidence, hosted proof and publication remain outstanding. No cloud services or private scenario materials were used.

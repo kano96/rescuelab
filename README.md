@@ -6,7 +6,7 @@ RescueLab is a browser-based training simulator in development for emergency med
 
 Target submission: **AWS Amplify Your Ideas — #social-good — January 15, 2027.**
 
-> **Local M2A · 2026-12-18.** Internal English prototype. No clinical approval, cloud deployment, account requirement or live AI. See [owner decisions](docs/M0.md) and [test evidence](docs/evidence/LOG.md).
+> **Local M6A rehearsal · 2026-12-21.** Internal English prototype. No clinical approval, cloud deployment, guest account requirement or live AI. See [owner decisions](docs/M0.md), [test evidence](docs/evidence/LOG.md) and the [submission matrix](docs/M6A_EVIDENCE.md).
 
 ## The opportunity
 
@@ -61,6 +61,8 @@ Choose **Simulate signal loss** during a test, then **Reconnect** and restart th
 
 ## Verification
 
+For a clean source archive without Git history, use the sequence below with installed Chrome. A populated npm cache allows `npm ci --offline --no-audit --no-fund` instead of `npm ci`. The catalog command builds the ordinary app before testing isolated variants. Keep ports 3196 and 3197 free. The release report compares synthetic paths and inventories the lockfile offline. It does not check security advisories.
+
 Run `npm run verify:local` for the M5A synthetic release rehearsal. It runs type checks, lint, unit tests, ordinary and isolated builds, targeted marker scans, isolated browser checks, a service restart, a local rollback and the ordinary browser suite. It stops on failure. Keep loopback ports 3196–3198 free. Stop any running student preview before rebuilding. Development stays on 3189.
 
 The [recovery script](scripts/recovery.ts) requires the Git object for baseline `f316679`. It reconstructs only tracked app inputs under `.next/rollback-*` and uses the currently installed dependencies. It starts each version in turn on 3198 without switching branches. This checks application replacement on one machine. Hosted rollback, CDN caches and database migrations require separate checks.
@@ -73,14 +75,13 @@ For the offline M2B rehearsal, run `npm run review:demo` and open `.local-review
 npm run typecheck
 npm run lint
 npm test
+npm run review:release
 npm run test:catalog
-npm run build
 npm run review:assets
 npm run test:e2e
-npm start
 ```
 
-The browser suite launches the production build on loopback port 3196 and uses installed Chrome. Set `PW_CHANNEL=msedge` to select Edge. Stop any development server before testing a production build. The production server defaults to loopback port 3000. No publishing or AWS setup is part of these scripts.
+The browser suite launches the production build on loopback port 3196 and uses installed Chrome. Set `PW_CHANNEL=msedge` to select Edge. Stop any development server before testing a production build. For manual inspection after the suite, run `npm start -- -p 3189` with the development server stopped. No publishing or AWS setup is part of these scripts.
 
 The catalog suite builds the ordinary app and an isolated copy under `.next/catalog-*`. It serves the isolated build on loopback 3196 and the replacement catalog on 3197 during tests. Run the ordinary build afterwards to clear temporary copies. The ordinary catalog stays empty. No private decisions or draft bundles belong in the guest catalog.
 
