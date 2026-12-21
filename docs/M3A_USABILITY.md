@@ -20,6 +20,13 @@ Record one row per task in private notes. Time from the end of the prompt to com
 
 | Anonymous session | Device and input | Task | Completed independently / assisted / stopped | Seconds | Confusion or accessibility barrier |
 |---|---|---|---|---|---|
+| | | 1. Orientation | | | |
+| | | 2. Sensor interruption | | | |
+| | | 3. Resume | | | |
+| | | 4. Review and filter | | | |
+| | | 5. Retry | | | |
+
+Copy this sheet to private storage for each session. Confirm consent before filling it in. Use a random session code without a lookup table. Leave unattempted tasks blank. Keep the repository template empty.
 
 Report counts, denominators, limitations and recurring issues. Keep browser automation measurements separate from participant results.
 
@@ -35,5 +42,15 @@ Use the synthetic orientation. Record browser, operating system, assistive techn
 Record omissions, repetitions and blockers. A passing browser role assertion alone cannot confirm speech output.
 
 ## Performance follow-up
+
+Use a separate technical sheet per revision and device. Record physical or emulated device, OS, browser version, input, speech software and version, network and cache state. For each accessibility step above note focus destination, spoken output, missing or repeated announcements and any blocker. Mark untested speech UNVERIFIED.
+
+| Warm run | Entry (ms) | Feedback (ms) | Interruption or failure |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+| 4 | | | |
+| 5 | | | |
 
 Run the synthetic orientation on a representative mid-range device with the intended browser and network. Record hardware, connection, cache state and repeated entry and feedback timings. Compare with the 3 s and 200 ms targets. Keep actual device results separate from desktop viewport emulation and from pilot task times.

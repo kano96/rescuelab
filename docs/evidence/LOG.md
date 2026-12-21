@@ -377,6 +377,8 @@ The private run passed six engine checks using the draft, including three illust
 
 ### M5A local verification
 
+Recorded in [71910b4 — fix: harden rehearsal capacity and automate M5A release verification](https://github.com/kano96/rescuelab/commit/71910b40e694b5ac102584565303a41ef61ececc). GitHub main matched the full commit at push time. The 12 staged files had no matches against 97 selected private markers. The following results are from the implementation run before commit.
+
 2026-12-21 · Windows, Node 24.24.0, working tree based on [f316679](https://github.com/kano96/rescuelab/commit/f316679ea435cf33a0ee216e98c45685a4fa82fc). The owner authorized local synthetic checks while the reviewer evaluates the proposal. The private case was outside this test run. No deployment or AWS access.
 
 **Capacity.** Before the fix, 100 begin calls with no completions left an empty history and the 101st call returned 429. The UI previously reset a discarded attempt without releasing the service reservation. The [service](../../src/rehearsal/service.ts) now discards only pending IDs from the active session. A failed discard is retried before starting another attempt. Completed summaries still require explicit deletion. Unit checks exercised workspace cleanup and simulated expiry at 100 workspaces, plus 105 discard cycles at the last available attempt slot. The isolated browser check filled 99 slots via the API, started the last run in the UI, then tested failed and successful release, saturation messaging and guest fallback. These are record limits. Production request rate controls and provider quotas remain unverified.
@@ -395,3 +397,17 @@ The private run passed six engine checks using the draft, including three illust
 | Chrome mobile emulation | 522 (472–599) | 41 (39–74) |
 | Edge 159.0.4402.72 desktop | 149 (119–169) | 28 (28–45) |
 | Edge mobile emulation | 508 (447–579) | 40 (36–41) |
+
+### M5A exit and M5B readiness
+
+2026-12-21 · Before documentation edits, HEAD and the local origin/main reference matched 71910b4. All 30 unit and service tests passed again. The targeted scan found no known markers in 56 existing ordinary build files. No new builds, browser runs or rollback tests were performed in this review.
+
+Recommend closing the four automated local M5A objectives. The 97 executions reported above include the same 27 ordinary checks on two Chromium browsers. The [recovery script](../../scripts/recovery.ts) used the installed dependencies for both versions. Reproduction from a clean checkout, speech output, physical device measurements and a current dependency advisory check remain unverified. See the [M5B proposal](../ROADMAP.md#m5b-local-validation).
+
+The owner reports that clinical review is underway. No signed decision, participant results, hosted verification or production authorization is recorded here. No private clinical files, AWS services or external participants were accessed in this review.
+
+### M5B local validation
+
+2026-12-21 · The owner authorized four local objectives. The [revision checklist](../M5B_CHECKLIST.md) records the initial cache failure and successful offline reproduction of 71910b4 in a second fresh export. Both builds passed, with 13 isolated and 27 ordinary Chrome checks. A separate narrow Firefox smoke test passed. Phone, speech, pilot and advisory results remain unverified.
+
+The M5B working tree passed 34 tests, lint, types, build and the ordinary asset scan. The new local release command inventoried 448 lock entries and matched all three synthetic paths. The [pilot sheet](../M3A_USABILITY.md#blank-observation-sheet) remains blank. No private scenario, clinical approval, deployment, participant contact or cloud activity formed part of this exercise.

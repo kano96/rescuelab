@@ -154,6 +154,19 @@ The four local checks passed in [b341a51](evidence/LOG.md#m3b-local-rehearsal). 
 
 **Full M5 gate.** T16 still requires T08 and the reviewed T09–T11 journey, T13 unless explicitly deferred, and actual pilot evidence after authorization and consent. Preview access, provider limits, usage and hosted recovery require separate permission. Check live AI only if enabled. The owner reports that a reviewer is evaluating the proposal. Keep all unreviewed clinical content private until sign-off on the exact version.
 
+**M5A exit recommendation.** Accept the four automated local objectives in [71910b4](evidence/LOG.md#m5a-exit-and-m5b-readiness). Carry the outstanding manual and environment checks into the M5 release decision.
+
+### M5B local validation
+
+**CONFIRMED** by the owner for local work under T16. See the [release checklist](M5B_CHECKLIST.md) for results and outstanding checks. Use synthetic fixtures only. Keep the guest journey independent of the student rehearsal and clinical review.
+
+1. **Reproduce the candidate.** Export tracked files from 71910b4 to a clean temporary directory. Check the lockfile and runtime. Run the documented checks with an offline dependency cache if available. Record missing packages as a blocker to clean reproduction. Confirm that both student routes and private case data remain absent from the ordinary build. Preserve the tested revision and results separately from the working tree.
+2. **Validate accessibility and usability.** Follow the [existing protocol](M3A_USABILITY.md) with a configured screen reader and a representative phone when available. Record speech, focus, device, browser and five warm entry and feedback samples. Test another browser engine if installed. Keep emulation and automation separate from observed device results. Prepare an anonymous pilot sheet without contacting participants.
+3. **Prepare the clinical handoff.** Rehearse a comparison report on abstract fixtures. For each of the three paths, link each expected step to actual disclosure, time, action, terminal reason and rubric evidence. Show the first mismatch and block acceptance if a version changes or expectations are missing. Leave all actual clinical expectations and decisions to the reviewer in private storage.
+4. **Consolidate release evidence.** Produce a local checklist with pass, fail and unverified results by revision. Include a dependency inventory, advisory data date if available, known limitations, unresolved defects and a retest path. Separate record capacity from request rate limits and cloud quotas. Keep unverified gates visible even when automated checks pass.
+
+**Schedule risk.** The Dec 24 preview checkpoint remains at risk while T05 is deferred. Local builds cannot confirm hosted compatibility. Reassess on Jan 4 if the first reviewed journey is incomplete. Keep the Jan 13 freeze in view and prioritize one reviewed case. No deployment, additional cases, live AI, participant outreach or decision to defer T13 is authorized by this proposal.
+
 ## Prioritized implementation backlog
 
 Dependencies refer to conceptual milestones, not completed tasks.

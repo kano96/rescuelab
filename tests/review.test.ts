@@ -82,3 +82,34 @@ test("First difference identifies missing disclosures, missing events and rubric
     assert.equal(path.difference?.field, field);
   }
 });
+
+import { readFileSync } from "node:fs";
+import { handoff } from "../scripts/handoff";
+
+test("Handoff pairs each event and terminal with its evidence", () => {
+  const result = handoff(readFileSync("tests/fixtures/radio-traces.json", "utf8"));
+  assert.equal(result.passed, true, result.text);
+  const count = Object.values(fixture.paths).reduce((n, p) => n + p.steps.length, 0);
+  assert.equal(result.text.match(/criteria"/g)?.length, count * 2);
+  assert.equal(result.text.match(/end \{"terminal"/g)?.length, 6);
+});
+
+test("Missing expectations, version drift and edited bytes block acceptance", () => {
+  for (const input of [null, { ...fixture, paths: {} }, { ...fixture, version: "2.0.0" }, fixture])
+    assert.equal(handoff(JSON.stringify(input)).passed, false);
+});
+
+test("Handoff highlights the first changed message even on hash drift", () => {
+  const copy = structuredClone(fixture);
+  copy.paths.baseline.steps[1].message = "Different";
+  const result = handoff(JSON.stringify(copy));
+  assert.equal(result.passed, false);
+  assert.match(result.text, /First difference .*"step":2,"field":"message"/);
+  assert.match(result.text, /Blocked change in traceHash/);
+});
+
+test("Trace version changes are identified even when paths match", () => {
+  const result = handoff(JSON.stringify({ ...fixture, version: "1.0.1" }));
+  assert.equal(result.passed, false);
+  assert.match(result.text, /Blocked change in traceVersion/);
+});
