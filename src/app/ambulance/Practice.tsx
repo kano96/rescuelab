@@ -2,6 +2,7 @@
 import { availableNow } from "../../features/availability";
 import type { Orientation } from "../../engine/ambulance";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import type { PracticeEntry } from "../../scenarios/practiceEntry";
 import { catalog } from "../../scenarios/catalog";
@@ -118,6 +119,10 @@ export default function Home() {
     </Suspense>
   );
 }
+const LocalWorkshop =
+  process.env.NODE_ENV === "development"
+    ? dynamic(() => import("./LocalWorkshop"), { ssr: false })
+    : null;
 function Selection() {
   const params = useSearchParams();
   const specified = params.has("case") || params.has("version");
@@ -140,6 +145,7 @@ function Selection() {
         <Link href="/ambulance">Return to orientation</Link>
       </main>
     );
+  if (LocalWorkshop && params.get("draft") === "2") return <LocalWorkshop />;
   return (
     <Briefing
       key={
@@ -528,6 +534,11 @@ function Attempt({
                 aria-current={draft ? "page" : undefined}
               >
                 {local.title} · Pending validation
+              </a>
+            )}
+            {LocalWorkshop && (
+              <a href="/ambulance?draft=2">
+                Revisión local · Pendiente de validación
               </a>
             )}
           </div>

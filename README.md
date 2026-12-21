@@ -104,3 +104,9 @@ Use fictional scenarios and synthetic learner data during development and judgin
 ## Ownership and license
 
 [RescueLab](https://github.com/kano96/rescuelab) is licensed under [MIT](LICENSE). Original vector artwork is defined in [Ridge.tsx](src/components/Ridge.tsx). [Manrope](https://github.com/googlefonts/manrope) and [IBM Plex Sans](https://github.com/IBM/plex) are bundled via Fontsource under the SIL Open Font License. [Lucide](https://lucide.dev/license) icons retain their upstream terms. See [third-party notices](public/THIRD-PARTY-NOTICES.txt).
+
+### Private case rehearsal
+
+With the local development server on port 3189, open [the private workshop](http://127.0.0.1:3189/ambulance?draft=2). The development endpoint reads a single absolute path from the ignored file `.local-review/case-path.txt`. Keep the case JSON and reviewer materials outside Git. Only use the preview on a trusted local machine. The browser can inspect the proposal. The ordinary production build does not enable this mode.
+
+Select a learner profile, start, then pause or close the attempt to inspect recorded events. A refresh clears the run. The student service is separate. A profile checklist tracks actions, not the accuracy of verbal reasoning. Verify disclosure, timing and feedback with the qualified reviewer before considering release.

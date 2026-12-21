@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import { createHash } from "node:crypto";
+import { validWorkshop } from "../../../engine/workshop";
 
 const headers = {
   "Cache-Control": "private, no-store",
@@ -17,6 +18,20 @@ export async function POST(request: Request) {
   )
     return missing();
   try {
+    if (request.headers.get("x-review-mode") === "workshop") {
+      const path = (
+        await readFile(".local-review/case-path.txt", "utf8")
+      ).trim();
+      if (!isAbsolute(path) || !path.endsWith(".json")) return missing();
+      const json = await readFile(/* turbopackIgnore: true */ path, "utf8");
+      if (json.length > 64000) return missing();
+      const data: unknown = JSON.parse(json);
+      if (!validWorkshop(data)) return missing();
+      return Response.json(
+        { data, revision: createHash("sha256").update(json).digest("hex") },
+        { headers },
+      );
+    }
     const file = (
       await readFile(".local-review/draft-path.txt", "utf8")
     ).trim();

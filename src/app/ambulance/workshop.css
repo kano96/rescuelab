@@ -1,0 +1,241 @@
+.workshop {
+  --paper: white;
+  --soft: #e4f4f0;
+  --warn: #fff4d9;
+  --warning: #774200;
+  min-height: 100vh;
+  background: #f2f7f7;
+  color: var(--ink);
+  padding: 0 4% 32px;
+}
+.wkNight {
+  --paper: #122d38;
+  --soft: #194244;
+  --ink: #effbf9;
+  --line: #32525b;
+  --muted: #c1d5da;
+  --teal: #80dfc9;
+  --warn: #483620;
+  --warning: #ffdf9c;
+  background: #081e29;
+}
+.workshop :is(main, .wkNav) {
+  max-width: 1180px;
+  margin: auto;
+}
+.workshop
+  :is(
+    .wkNav,
+    .wkTitle,
+    .wkRow,
+    .wkTabs,
+    h2,
+    .wkReply,
+    .wkSensor div,
+    .wkProfiles strong,
+    .wkRow strong
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.workshop :is(.wkNav, .wkTitle, .wkProfiles strong, .wkSensor div:first-child) {
+  justify-content: space-between;
+}
+.wkNav {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.workshop :is(.wkNav > b, .wkWarn) {
+  background: var(--warn);
+  color: var(--warning);
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.workshop button {
+  border-radius: 10px;
+  min-height: 44px;
+  background: var(--paper);
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-align: left;
+}
+.workshop button:hover:not(:disabled) {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 1px var(--teal);
+}
+.workshop :is(button.wkPrimary, button[aria-pressed="true"]) {
+  background: var(--teal);
+  color: var(--paper);
+}
+.workshop :is(button, .wkRow) svg {
+  width: 18px;
+  flex-shrink: 0;
+}
+.workshop h1 {
+  font-size: clamp(28px, 3.4vw, 40px);
+  margin-top: 6px;
+}
+.workshop h2 {
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+.workshop p {
+  margin: 8px 0;
+}
+.workshop :is(small, summary, a, .wkRow strong, .wkEvidence b) {
+  color: var(--teal);
+  font-weight: 700;
+}
+.wkTitle {
+  padding: 23px 0;
+}
+.wkRow strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.workshop aside,
+.wkReply {
+  background: var(--soft);
+  padding: 16px 18px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.workshop aside.wkWarn {
+  background: var(--warn);
+}
+.wkIntro {
+  padding: 6vh 0;
+  max-width: 980px;
+  margin: auto;
+}
+.wkIntro h2 {
+  margin-top: 34px;
+}
+.wkIntro .wkRow {
+  margin-top: 26px;
+}
+.wkProfiles,
+.wkGrid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.wkProfiles button {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  padding: 24px;
+  border-radius: 18px;
+  gap: 12px;
+}
+.wkProfiles strong {
+  font: 800 21px var(--head);
+  color: var(--teal);
+}
+.wkProfiles span,
+.wkSensor span,
+.wkNotice {
+  color: var(--muted);
+  font-size: 14px;
+}
+.wkGrid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+}
+.wkCard {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  padding: 22px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.wkReply {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  margin-bottom: 0;
+}
+.wkReply svg {
+  flex-shrink: 0;
+  color: var(--teal);
+}
+.wkReply b,
+.wkLog strong,
+.wkSensor span {
+  display: block;
+  margin-bottom: 5px;
+}
+.wkTabs {
+  margin-bottom: 14px;
+}
+.workshop button.wkAction {
+  width: 100%;
+  justify-content: space-between;
+  margin: 4px 0;
+}
+.wkSensor,
+.wkLog li,
+.wkEvidence {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.wkSensor strong {
+  font-size: 19px;
+  color: var(--teal);
+}
+.wkSensor button {
+  min-height: 36px;
+  font-size: 14px;
+  padding: 6px 10px;
+}
+.wkLog {
+  list-style: none;
+  padding: 0;
+  max-height: 420px;
+  overflow: auto;
+}
+.wkEvidence b {
+  float: right;
+}
+.workshop summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.workshop dialog {
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (max-width: 850px) {
+  .wkGrid,
+  .wkProfiles {
+    grid-template-columns: 1fr;
+  }
+  .wkNav > b {
+    order: 3;
+    width: 100%;
+    text-align: center;
+  }
+  .wkCard,
+  .wkProfiles button {
+    padding: 16px;
+  }
+  .wkIntro {
+    padding: 24px 0;
+  }
+  .wkTabs button,
+  .wkRow button {
+    padding: 6px 9px;
+    font-size: 14px;
+  }
+  .wkEvidence b {
+    float: none;
+    display: block;
+  }
+  .wkRow strong {
+    width: 100%;
+  }
+}

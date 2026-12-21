@@ -128,6 +128,23 @@ test("Production keeps local interview drafts unavailable", async ({
     },
   });
   expect(response.status()).toBe(404);
+  const workshop = await request.post("/api/local-interview", {
+    headers: {
+      origin: "http://127.0.0.1:3189",
+      host: "127.0.0.1:3189",
+      "x-local-interview": "1",
+      "x-review-mode": "workshop",
+      "sec-fetch-site": "same-origin",
+    },
+  });
+  expect(workshop.status()).toBe(404);
+  await page.goto("/ambulance?draft=2", { waitUntil: "networkidle" });
+  await expect(
+    page.locator(".workshop, .scenarioSwitch, .draftBanner"),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Start simulation" }),
+  ).toBeVisible();
   await page.goto("/ambulance?draft=1", { waitUntil: "networkidle" });
   await expect(page.locator(".scenarioSwitch, .draftBanner")).toHaveCount(0);
   await expect(
