@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+I built RescueLab for the AWS
+Amplify Your Ideas competition.
+
+00:00:05.000 --> 00:00:11.000
+Imagine finishing an ambulance
+exercise with the monitor connected.
+
+00:00:11.000 --> 00:00:14.000
+You remember losing the signal.
+
+00:00:14.000 --> 00:00:19.000
+Can you show your instructor
+exactly when that happened?
+
+00:00:19.000 --> 00:00:26.000
+RescueLab is a browser exercise for students
+of medicine, paramedicine and nursing.
+
+00:00:26.000 --> 00:00:30.000
+I can practice without creating an account.
+
+00:00:30.000 --> 00:00:35.000
+Today I’m using a fictional orientation.
+
+00:00:36.000 --> 00:00:44.000
+Watch the equipment and try to remember
+what happens before I make a note.
+
+00:00:45.000 --> 00:00:52.000
+First, I’ll ask what to call
+the person in the ambulance.
+
+00:00:56.000 --> 00:00:59.000
+Now I’ll connect a virtual sensor.
+
+00:00:59.000 --> 00:01:03.000
+These patterns demonstrate
+the equipment controls.
+
+00:01:03.000 --> 00:01:06.000
+They don’t represent patient readings.
+
+00:01:06.000 --> 00:01:12.000
+I’ll start a test and interrupt
+the signal while it’s running.
+
+00:01:12.000 --> 00:01:15.000
+Here’s the interruption.
+
+00:01:15.000 --> 00:01:18.000
+Now I can reconnect.
+
+00:01:19.000 --> 00:01:24.000
+I’ll record what I can see on the monitor.
+
+00:01:24.000 --> 00:01:30.000
+I can take a break, come
+back and end the exercise.
+
+00:01:30.000 --> 00:01:36.000
+Now let’s check my memory
+against the timeline.
+
+00:01:36.000 --> 00:01:39.000
+Here’s the sequence.
+
+00:01:39.000 --> 00:01:45.000
+When I filter for equipment, the
+original event numbers stay visible.
+
+00:01:45.000 --> 00:01:49.000
+The signal disappeared before I reconnected.
+
+00:01:49.000 --> 00:01:52.000
+My note came later.
+
+00:01:52.000 --> 00:01:58.000
+The engine keeps actions in order,
+even within the same second.
+
+00:01:58.000 --> 00:02:05.000
+I can try again and see how a different
+sequence changes the record.
+
+00:02:05.000 --> 00:02:13.000
+I used the Amplify skill in the AWS Agent
+Toolkit to prepare the Next.js build.
+
+00:02:13.000 --> 00:02:20.000
+In a separate synthetic exercise, I compared
+three expected paths with the engine’s replay.
+
+00:02:20.000 --> 00:02:22.000
+All three matched.
+
+00:02:22.000 --> 00:02:29.000
+This local version uses predefined interview
+choices and runs without live AI.
+
+00:02:30.000 --> 00:02:35.000
+I want students to bring a specific
+moment back to their instructor.
+
+00:02:35.000 --> 00:02:38.000
+This is an educational prototype.
+
+00:02:38.000 --> 00:02:41.000
+It must never guide real patient care.
+
+00:02:41.000 --> 00:02:45.000
+What would you look for
+on your second attempt?

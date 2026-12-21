@@ -199,7 +199,7 @@ Reviewed [01e3c36](https://github.com/kano96/rescuelab/commit/01e3c36105cf3af7f6
 | M2A check 2 | [Offline validation](../../src/scenarios/review.ts) checks references, version, scope and SHA-256 against a supplied record. [Synthetic tests](../../tests/ambulance.test.ts) exercise rejection paths. Only tests call the approval helper. No end-to-end selection or publication safeguard has been demonstrated. |
 | M2A check 4 | The [blank worksheet](../CLINICAL_REVIEW_TEMPLATE.md) exists. Trace summaries are strings. The validator does not execute or compare ordered paths. Browser visibility of practice answers remains an owner decision. |
 
-**Recommendation.** Accept the local interface and keep M2A closure pending the [proposed exit checks](../ROADMAP.md#m2a-exit-review-and-proposed-next-steps). M2B awaits a qualified reviewer and agreed case scope. Zero cases have clinical approval. T05 remains deferred. This review made no AWS calls, deployments or infrastructure changes.
+**Recommendation.** Accept the local interface and keep M2A closure pending the [local exit checks](../ROADMAP.md#m2a-technical-closure--local-only). M2B awaits a qualified reviewer and agreed case scope. Zero cases have clinical approval. T05 remains deferred. This review made no AWS calls, deployments or infrastructure changes.
 
 ## 2026-12-18 — M2A technical closure in the local working tree
 
@@ -442,3 +442,23 @@ Chrome 159.0.8154.110 returned five warm samples per profile. Desktop entry rang
 **Timed guest rehearsal.** Firefox 162 in a fresh headless profile, 390 × 844 frame and reduced motion. A temporary local driver scheduled 16 clicks over 165 seconds and checked horizontal overflow before each. Briefing opened at 19.4 s, start at 36.4 s, signal loss at 64.4 s, debrief at 96.4 s, equipment filter at 103.4 s, retry at 119.4 s and a fresh connection at 123.4 s. All targets were available. The remaining time was held for narration and closing. These are scripted click offsets, not user performance or recorded video duration.
 
 The [matrix](../M6A_EVIDENCE.md), [shot list](../M6A_VIDEO.md) and [article](../M6A_ARTICLE.md) are local drafts. The README now separates archive verification from Git recovery and avoids a redundant build. Clinical approval, rights evidence, hosted proof and publication remain outstanding. No cloud services or private scenario materials were used.
+
+### M6A exit and M6B readiness
+
+2026-12-21 · [abfb8c0 — docs: prepare M6A submission materials and verify reproducible release candidate](https://github.com/kano96/rescuelab/commit/abfb8c09eb58f3e67bcd8de0d462796d29fd1464) changed seven documentation files. GitHub main matched the full SHA at push time. HEAD and the local origin/main reference still matched before this update. The separate local HTML presentation is outside that commit.
+
+All 34 tests passed again on abfb8c0. The offline release report matched the three synthetic paths and listed 448 lock entries. Advisory status remains unverified. The clean builds, Chrome suites and timed Firefox run above belong to b6cd99e. This review did not repeat those runs.
+
+Recommend closing M6A for local preparation. The README rehearsal, evidence matrix, seven narration segments with a 165-second rehearsal and English article draft are documented. The article body has 716 whitespace-delimited words excluding headings, editorial instructions and the repository link line. A local link check identified an obsolete M2A anchor, corrected in this update.
+
+The [M6B proposal](../ROADMAP.md#m6b-local-submission-rehearsal) leaves rights clearance, final media, live links, billing evidence and submission open. Clinical review is ongoing per the owner. No private case access, AWS activity, deployment or publication occurred in this review.
+
+### M6B local submission rehearsal
+
+2026-12-21 · Working tree based on abfb8c0. The [handoff](../M6B_HANDOFF.md) separates evidence and editorial checks from the article. Git history and the README identify the ambulance illustration as generated with OpenAI ImageGen. The valley SVG uses internal references. Neither observation establishes distribution rights. Hold public footage pending clearance.
+
+The draft submission check found no structural errors. It counted 721 whitespace-delimited words outside Markdown headings including the repository line. The earlier 716 count excluded that line. It matched 32 English cues to the seven script segments. Strict mode exited 1 as expected for nine pending fields. Repository URL presence does not establish public access.
+
+The private rehearsal used the clean b6cd99e ordinary build, an isolated Chrome session and 16 automated guest actions. The [narration guide](../M6A_VIDEO.md#narration-guide-for-the-private-rehearsal) reflects the revised equipment and debrief timings. The silent VP8 WebM includes a separate caption band. Chrome reported 1440 × 1080 and 165.111 seconds with the final frame duration estimated at 125 ms. Checked frames at 2, 70, 108 and 163 seconds for framing and caption readability. No recorded voice, clinical material, physical device verification or public playback claim. The video stays in ignored local storage.
+
+All 38 tests passed including four submission checks. Lint, TypeScript, production build and targeted marker scan of 56 ordinary files passed. No app runtime changes or full browser suite rerun. No deployment, AWS activity or external publication.

@@ -1,8 +1,6 @@
 # What could the learner see at the time? Building RescueLab
 
-**Editorial draft · #social-good · 2026-12-21 · b6cd99e**
-
-Hold for clinical review, deployment evidence, measured costs and final links. Remove this note and the editorial checklist before publication.
+#social-good
 
 ## The question behind the simulator
 
@@ -41,9 +39,3 @@ The local rehearsal used no hosted resources or live Amazon Bedrock calls. The i
 Before releasing a medical scenario, I need approval for its exact content, transitions and assessment criteria. RescueLab is an educational prototype. It must never guide care for a real patient.
 
 Explore the [RescueLab source code](https://github.com/kano96/rescuelab).
-
-## Editorial checklist — exclude from published copy
-
-- Replace the local hosting paragraph with verified Amplify deployment steps, plan, dates, usage units, gross charges, credits applied and net cost. Keep the budget separate.
-- Update review scope, approved version, actual pilot counts and limitations. Keep reviewer documents private.
-- Recheck [source repository](https://github.com/kano96/rescuelab) anonymously. Add direct public app and video links after verification. Check the final word count and category.

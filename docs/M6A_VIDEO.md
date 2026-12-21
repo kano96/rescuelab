@@ -26,7 +26,7 @@ Choose Try a scenario at 0:19 and Start simulation at 0:36. Let the scene settle
 
 > First, I’ll ask what to call the person in the ambulance. Now I’ll connect a virtual sensor. These patterns demonstrate the equipment controls. They don’t represent patient readings. I’ll start a test and interrupt the signal while it’s running. Here’s the interruption. Now I can reconnect.
 
-Ask the name at 0:45. Connect at 0:55, test at 1:02 and simulate loss at 1:04. Hold on the feedback. Reconnect at 1:13.
+Ask the name at 0:45. Connect at 0:55, test at 1:07 and simulate loss at 1:09. Hold on the feedback. Reconnect at 1:15.
 
 ### 1:19–1:36 · Record and pause
 
@@ -38,7 +38,7 @@ Open Observations at 1:19 and select Monitor shows no readings at 1:22. Pause at
 
 > Here’s the sequence. When I filter for equipment, the original event numbers stay visible. The signal disappeared before I reconnected. My note came later. The engine keeps actions in order, even within the same second. I can try again and see how a different sequence changes the record.
 
-View debrief at 1:36. Filter Equipment at 1:43. Highlight the interruption and reconnection. Retry at 1:59 and connect at 2:03.
+View debrief at 1:36. Filter Equipment at 1:42. Highlight the interruption and reconnection. Retry at 1:59 and connect at 2:03.
 
 ### 2:05–2:30 · How it works
 
@@ -51,6 +51,12 @@ Show a cropped, verified synthetic comparison during editing. The browser rehear
 > I want students to bring a specific moment back to their instructor. This is an educational prototype. It must never guide real patient care. What would you look for on your second attempt?
 
 Hold on the fresh exercise. Reserve the end card for the verified public URL.
+
+## Narration guide for the private rehearsal
+
+Use the [32 English cues](M6B.en.vtt) as the timing reference. Record the opening disclosure in the first five seconds. Leave the pauses between cues free of narration. The equipment test starts two seconds before the interruption. Read the question at the end over the fresh attempt. Keep the complete cut under three minutes including the end card.
+
+The local preview has captions burned into a separate lower band and no voice track. Use a clean capture for the final edit to avoid duplicate text when enabling closed captions. Retime the cues against actual speech and verify captions on a phone. Clear the [media rights](M6B_HANDOFF.md#rights-inventory) before any public use.
 
 ## Before recording the final cut
 

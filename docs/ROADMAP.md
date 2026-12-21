@@ -204,6 +204,19 @@ Dependencies refer to conceptual milestones, not completed tasks.
 
 These drafts cannot close T18. T17 requires T16 and separate deployment approval. Verify the final public journey, evidence and links before publication or submission.
 
+**Exit recommendation.** Close the four local preparation objectives based on the [review of abfb8c0](evidence/LOG.md#m6a-exit-and-m6b-readiness). Keep T16–T19 open. The scripted timings do not establish the length of a narrated recording.
+
+### M6B local submission rehearsal
+
+**CONFIRMED** for local rehearsal only. See the [editorial handoff](M6B_HANDOFF.md). Use the ordinary synthetic guest build and local files only.
+
+1. **Recheck the submission package.** Add a repeatable offline check for missing local files, broken anchors, disclosure text, article length and unfinished fields. Report missing public links separately. A local pass cannot verify external access.
+2. **Document distribution rights.** Trace the ambulance and valley artwork to source records, inventory bundled notices and flag unsupported permissions. Exclude uncleared media from any proposed public cut until the owner supplies evidence or approves replacements.
+3. **Rehearse a captioned demo.** Prepare a private synthetic screen recording and English captions with a timed narration guide. Verify text readability, disclosure and duration. Keep human narration, clinical footage and public playback pending until verified.
+4. **Prepare the final article and handoff.** Tie each technical claim to a revision and test. Separate editorial notes from the article body. Prepare a blank record for the approved scenario, pilot denominator, hosted usage, gross charges, credits, net cost and three verified links. Leave unknowns open.
+
+Carry forward the physical phone, screen reader and dated dependency advisory checks. Keep the pilot subject to permission and consent. The owner must decide T13 scope and authorize cloud work and publication separately.
+
 ## Daily working protocol
 
 Open a small Codex task; scope and acceptance criteria; implement after owner approval; run relevant checks; report actual results and suggest commit message. Keep main deployable and work in small branches if desired. Record decisions in relevant docs; future ADR files may be added with approval. Collect screenshots, usage snapshots, notes and demo footage throughout rather than reconstructing evidence.

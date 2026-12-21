@@ -1,6 +1,6 @@
 # Submission evidence matrix
 
-Local review on 2026-12-21 against [the project playbook](HACKATHON.md#release-checklist). Candidate [b6cd99e](https://github.com/kano96/rescuelab/commit/b6cd99ea90726e320e05d1fd122461ae5b274a11) unless another revision is shown. Drafts are uncommitted at review time. This matrix uses the terms recorded on Dec 17. Recheck the current rules before submission.
+Local review on 2026-12-21 against [the project playbook](HACKATHON.md#release-checklist). The clean rehearsal used [b6cd99e](https://github.com/kano96/rescuelab/commit/b6cd99ea90726e320e05d1fd122461ae5b274a11). [abfb8c0](https://github.com/kano96/rescuelab/commit/abfb8c09eb58f3e67bcd8de0d462796d29fd1464) records the drafts and [local exit review](evidence/LOG.md#m6a-exit-and-m6b-readiness) tracks outstanding evidence. This matrix uses the terms recorded on Dec 17. Recheck the current rules before submission.
 
 **Recorded** means evidence exists for the stated scope. **Partial** identifies missing evidence. **Open** requires later action. Keep personal confirmations, clinical files, billing details and unredacted captures private.
 
@@ -19,6 +19,8 @@ Local review on 2026-12-21 against [the project playbook](HACKATHON.md#release-c
 | Article | Partial | [English draft](M6A_ARTICLE.md). Replace pending facts, verify 500+ words, category and direct links to app, repository and video before publishing. |
 | Submission | Open | Recheck every field and link, record submitted SHA and receipt privately after authorization. Internal target Jan 14. |
 | Judging availability | Open | Assign access checks for Jan 16–Feb 12 Pacific time, preserve incident evidence and follow permitted change windows. No monitoring scheduled. |
+
+The [M6B handoff](M6B_HANDOFF.md) tracks outstanding fields and source records. The private captioned rehearsal does not satisfy the public video requirement.
 
 ## Rights review
 
