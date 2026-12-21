@@ -61,6 +61,12 @@ Choose **Simulate signal loss** during a test, then **Reconnect** and restart th
 
 ## Verification
 
+Run `npm run verify:local` for the M5A synthetic release rehearsal. It runs type checks, lint, unit tests, ordinary and isolated builds, targeted marker scans, isolated browser checks, a service restart, a local rollback and the ordinary browser suite. It stops on failure. Keep loopback ports 3196–3198 free. Stop any running student preview before rebuilding. Development stays on 3189.
+
+The [recovery script](scripts/recovery.ts) requires the Git object for baseline `f316679`. It reconstructs only tracked app inputs under `.next/rollback-*` and uses the currently installed dependencies. It starts each version in turn on 3198 without switching branches. This checks application replacement on one machine. Hosted rollback, CDN caches and database migrations require separate checks.
+
+Save the console results with the candidate revision, browser version and timing ranges. The performance samples flag entries above 3 s and feedback above 200 ms for review. A passing Playwright run alone does not establish representative phone performance. For a second local browser on Windows, run `$env:PW_CHANNEL="msedge"` in a separate PowerShell session and run `npm run test:e2e` against the ordinary build. Keep traces and private review materials out of Git.
+
 For the offline M2B rehearsal, run `npm run review:demo` and open `.local-review/radio-report.json`. After a production build, run `npm run review:assets`. See the [worksheet](docs/CLINICAL_REVIEW_TEMPLATE.md#rehearse-with-abstract-data) for the limits of these checks. Keep private materials outside the repository.
 
 ```sh
@@ -86,6 +92,7 @@ With port 3189 free, run `npm run preview:student` and open [Student sandbox](ht
 2. Switch to Sam and check that Alex’s summaries are hidden. Simulate a load error and retry or continue as a guest.
 3. Switch back to Alex. Delete one summary and confirm. If the response is lost, check the refreshed list. Use **Retry save** after a lost completion response to reuse the same attempt ID. **Try again** starts a new run.
 4. Switching profiles or signing out hides the previous view. Returning to the same profile on this page restores undeleted summaries. Each simulated sign-in starts a 15-minute session, including practice time. Reloading or leaving discards access and requests cleanup. If cleanup fails, the local process rejects expired sessions and removes them on the next request or minute sweep. Guest checkpoints remain separate.
+5. Discarding a paused attempt releases its pending slot. If that request fails, the next start retries cleanup. At the 100-attempt limit, delete a completed summary or sign out to release pending runs. Guest practice remains available if the service reaches its 100-workspace limit.
 
 Only the isolated build exposes the loopback-only student service at `/api/student`. It replays commands in memory and keeps a minimal summary and a digest to recognize retries. Stopping the process clears all records. Anyone using the preview can choose either fictional profile. Do not enter real student information. This rehearsal does not authenticate real people.
 

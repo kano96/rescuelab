@@ -1,6 +1,6 @@
 # Roadmap — RescueLab
 
-Updated 2026-12-18 | Submission deadline 2027-01-15 | Planning dates in mainland Ecuador. The approved guest-first sequence replaces the initial prototype-first schedule. Dates are targets. See [M0 decisions](M0.md).
+Updated 2026-12-21 | Submission deadline 2027-01-15 | Planning dates in mainland Ecuador. The approved guest-first sequence replaces the initial prototype-first schedule. Dates are targets. See [M0 decisions](M0.md).
 This is a solo-builder oriented plan; clinical reviewer and pilot participants are dependencies, not presumed confirmed. Plan around holidays and a January 13 internal freeze. Prefer small vertical slices and early deployment.
 
 ## Milestones
@@ -140,6 +140,19 @@ The four local checks passed in [b341a51](evidence/LOG.md#m3b-local-rehearsal). 
 4. **Privacy and recovery.** Rehearse a plain-language notice and deletion of a fictional student's own summary. Check that another student's data survives, deleted rows stay absent after a delayed response and guest practice works during a service failure. Test expiration with an injected clock and a test-only interval. Repeat ordinary and isolated build checks.
 
 **Exit evidence.** Record unit, service and browser results, including rejected requests and both build scans. Before real persistence, the owner must decide provider, notice, retention and deletion scope under the [data model](DATA_MODEL.md#lifecycle-and-retention-proposals). T05, real server authorization and storage policy checks remain separate. No clinical validation or T13 release approval follows from local tests.
+
+**M4B exit recommendation.** Accept the [four local objectives](evidence/LOG.md#m4b-exit-and-m5-readiness) for the synthetic service. T13 remains open for actual identity and storage enforcement or explicit owner deferral. Keep T12 disabled pending separate approval.
+
+### M5A local release checks
+
+**CONFIRMED local scope** as preparation for T16. The owner authorized the four checks below with synthetic data and loopback builds. See the [M5A verification record](evidence/LOG.md#m5a-local-verification). No real accounts, cloud services, clinical assertions or outreach.
+
+1. **Capacity and recovery.** Test the existing 100-workspace and 100-attempt boundaries with an injected clock. Check the last allowed request, rejection of the next with HTTP 429, recovery after cleanup and continued guest access. Reproduce repeated start and discard. If abandoned IDs consume capacity, release them safely and reject late completions. Track request rate limits separately from record counts.
+2. **Session and replay integrity.** Check allowed origin, request format, no-store responses, expired sessions and delayed responses after profile changes. Exercise simultaneous duplicate submissions and deletion followed by a delayed retry. Require one canonical result and no restored deleted row. Verify a service restart leaves no student records and guest recovery still works.
+3. **Guest experience.** Repeat the full guest path including failure and retry with keyboard, both themes, reduced motion, zoom and narrow layouts. Run a second browser where available. Record warm entry and feedback against 3 s and 200 ms. Keep screen reader speech and representative device measurements pending until actually observed.
+4. **Repeatable release evidence.** Run lint, type checking, unit tests, both builds, browser suites and marker scans. Confirm the ordinary build excludes the student routes, private workshop and test entries. Record commit, environment, limitations and unresolved items. Rehearse a local rollback and repeat a guest smoke test. Record dependency scan status separately if current advisory data is unavailable offline.
+
+**Full M5 gate.** T16 still requires T08 and the reviewed T09–T11 journey, T13 unless explicitly deferred, and actual pilot evidence after authorization and consent. Preview access, provider limits, usage and hosted recovery require separate permission. Check live AI only if enabled. The owner reports that a reviewer is evaluating the proposal. Keep all unreviewed clinical content private until sign-off on the exact version.
 
 ## Prioritized implementation backlog
 

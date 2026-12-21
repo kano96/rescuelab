@@ -247,3 +247,151 @@ if (!process.env.CATALOG_TEST_DIR) {
     await expect(button(page, "Start simulation")).toBeVisible();
   });
 }
+
+if (process.env.CATALOG_TEST_DIR) {
+  test("A delayed history response cannot replace the next profile", async ({
+    page,
+  }) => {
+    await page.goto("/student");
+    await button(page, "Continue as Alex").click();
+    for (const name of [
+      "Start practice",
+      "Start simulation",
+      "End",
+      "View debrief",
+    ])
+      await button(page, name).click();
+    await expect(page.getByText("Summary saved.")).toBeVisible();
+    const held = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    const delivered = Promise.withResolvers<void>();
+    await page.route("**/api/student", async (route) => {
+      if (route.request().postDataJSON().op !== "list") return route.continue();
+      const response = await route.fetch();
+      if ((await response.json()).length) {
+        held.resolve();
+        await release.promise;
+        await route.fulfill({ response });
+        delivered.resolve();
+      } else await route.fulfill({ response });
+    });
+    await button(page, "Dashboard").click();
+    await held.promise;
+    try {
+      await button(page, "Switch to Sam").click();
+      await expect(page.getByText(/No completed practices/)).toBeVisible();
+    } finally {
+      release.resolve();
+    }
+    await delivered.promise;
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("heading", { name: /Sam/ })).toBeVisible();
+    await expect(page.getByText(/No completed practices/)).toBeVisible();
+    await expect(page.getByRole("listitem")).toHaveCount(0);
+  });
+  test("Local requests verify origin, format, privacy and concurrent replay", async ({
+    request,
+    baseURL,
+  }) => {
+    const headers = { origin: baseURL! };
+    const post = (data: object) =>
+      request.post("/api/student", { data, headers });
+    const input = { op: "login", lab: null, name: "Alex" };
+    for (const origin of ["null", "https://example.invalid"]) {
+      const denied = await request.post("/api/student", {
+        data: input,
+        headers: { origin },
+      });
+      expect(denied.status()).toBe(403);
+      expect(denied.headers()["cache-control"]).toContain("no-store");
+    }
+    expect(
+      (await request.post("/api/student", { data: "{}", headers })).status(),
+    ).toBe(403);
+    const login = await post(input);
+    expect(login.headers()["cache-control"]).toBe("private, no-store");
+    const session = await login.json();
+    const { id } = await (await post({ ...session, op: "begin" })).json();
+    const { createOrientation } = await import("../src/engine/ambulance");
+    const runtime = createOrientation(undefined, {
+      id: "m3b-synthetic",
+      version: "1.0.0",
+    });
+    const started = runtime.transition(runtime.initial(), {
+      key: "start",
+      action: "start",
+    }).state;
+    const complete = runtime.transition(started, {
+      key: "end",
+      action: "end",
+    }).state;
+    const finish = {
+      ...session,
+      id,
+      op: "finish",
+      snapshot: runtime.snapshot(complete),
+    };
+    const responses = await Promise.all([post(finish), post(finish)]);
+    expect(responses.map((r) => r.status())).toEqual([200, 200]);
+    const row = await responses[0].json();
+    expect(await responses[1].json()).toEqual(row);
+    expect(await (await post({ ...session, op: "list" })).json()).toEqual([
+      row,
+    ]);
+    expect((await post({ ...session, id, op: "delete" })).ok()).toBeTruthy();
+    expect((await post(finish)).status()).toBe(404);
+    expect(await (await post({ ...session, op: "list" })).json()).toEqual([]);
+  });
+  test("Discard recovers the final slot even after a failed request", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto("/student");
+    const login = page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/api/student") &&
+        r.request().postDataJSON().op === "login",
+    );
+    await button(page, "Continue as Alex").click();
+    const session = await (await login).json();
+    const send = (op: string, id?: string) =>
+      page.request.post("/api/student", {
+        headers: { origin: baseURL! },
+        data: { ...session, op, id },
+      });
+    for (let i = 0; i < 99; i++)
+      expect((await send("begin")).ok()).toBeTruthy();
+    await button(page, "Start practice").click();
+    await button(page, "Start simulation").click();
+    await button(page, "Pause simulation").click();
+    expect((await send("begin")).status()).toBe(429);
+    await button(page, "Discard session").click();
+    let lost = false;
+    await page.route("**/api/student", async (route) => {
+      if (!lost && route.request().postDataJSON().op === "discard") {
+        lost = true;
+        await route.abort();
+      } else await route.continue();
+    });
+    await button(page, "Discard and exit").click();
+    await button(page, "Start simulation").click();
+    await expect(button(page, "Pause simulation")).toBeVisible();
+    expect(lost).toBeTruthy();
+    await button(page, "Pause simulation").click();
+    await button(page, "Discard session").click();
+    const released = page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/api/student") &&
+        r.request().postDataJSON().op === "discard",
+    );
+    await button(page, "Discard and exit").click();
+    expect((await released).ok()).toBeTruthy();
+    expect((await send("begin")).ok()).toBeTruthy();
+    await button(page, "Start simulation").click();
+    await expect(page.getByText(/Practice limit reached/)).toBeVisible();
+    await button(page, "Dashboard").click();
+    await page.getByRole("link", { name: "Continue as guest" }).click();
+    await button(page, "Start simulation").click();
+    await expect(button(page, "Pause simulation")).toBeVisible();
+  });
+}

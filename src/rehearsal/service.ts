@@ -89,7 +89,9 @@ export function createService(
       session.pending.add(id);
       return { id };
     }
-    check(op === "read" || op === "delete" || op === "finish");
+    check(
+      op === "read" || op === "delete" || op === "finish" || op === "discard",
+    );
     fields(
       input,
       op === "finish" ? "op lab token id snapshot" : "op lab token id",
@@ -97,6 +99,12 @@ export function createService(
     const { id } = input;
     check(typeof id === "string" && id.length <= 64);
     const existing = rows.get(id);
+    if (op === "discard") {
+      // Safe to repeat after a lost response. Completed rows require explicit deletion.
+      check(!existing, 409);
+      session.pending.delete(id);
+      return null;
+    }
     if (op !== "finish") {
       check(existing, 404);
       if (op === "read") return existing.summary;

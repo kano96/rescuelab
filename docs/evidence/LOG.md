@@ -351,6 +351,8 @@ See the [M4B proposal](../ROADMAP.md#m4b-local-service). No application tests re
 
 ### M4B local service rehearsal
 
+Recorded in [2071713 — feat: add M4B local student service with replay verification and privacy safeguards](https://github.com/kano96/rescuelab/commit/20717138b144e0ff6547aa83a81bfcd792294c09). GitHub main matched the full commit at push time. The 12 changed files excluded private review material and generated artifacts. The following results are from the implementation run.
+
 2026-12-18 · Local working tree based on 2d660f8. The isolated builder adds a [loopback endpoint](../../src/rehearsal/endpoint.ts) and a [single-process service](../../src/rehearsal/service.ts). No provider credentials, real student data, cloud resources, deployment or new clinical content.
 
 - **Ownership.** Each rehearsal page gets a separate in-memory workspace. Selecting a fictional profile rotates the session token. The service resolves ownership from the session. Sign-out invalidates that session. A new sign-in on the same page can recover that profile’s undeleted summaries before workspace expiry. Expiry uses a 15-minute test interval. The minute sweep and request-time checks remove expired workspaces.
@@ -359,8 +361,37 @@ See the [M4B proposal](../ROADMAP.md#m4b-local-service). No application tests re
 - **Verification.** Lint, TypeScript, both builds, [28 unit and service tests](../../tests/student.test.ts) across the suite, [10 isolated Playwright checks](../../tests/student.spec.ts) and 27 ordinary Playwright checks passed. The ordinary app returned 404 for both student routes. Targeted scans passed across 75 isolated and 56 ordinary browser files. Chrome on port 3189 also completed a synthetic run and displayed the summary.
 - **Failure checks.** Covered foreign IDs, independent sessions, invalid ownership fields, expiry during a paused run, stale completion, oversized requests, incompatible or unavailable versions, conflicting retries, lost save and delete responses, a delayed resubmission after deletion and guest practice with the profile endpoint offline. No provider or database enforcement was tested. T13 remains open pending owner decisions and real access tests. T08 and T05 remain separate.
 
+### M4B exit and M5 readiness
+
+2026-12-18 · HEAD and the local origin/main reference matched 2071713 before documentation edits. All 28 unit and service tests passed again. The scan of 56 existing ordinary build files found no known review markers. Builds and browser suites were not rerun during this review.
+
+Recommend accepting the four M4B rehearsal objectives. One capacity risk remains for [M5A](../ROADMAP.md#m5a-local-release-checks). The [workspace](../../src/app/ambulance/Practice.tsx) resets a discarded run locally. The [service](../../src/rehearsal/service.ts) counts pending IDs toward the 100-attempt limit and removes them on successful completion or session replacement. No discard operation releases the individual ID. Repeated discards could block new starts before expiry. This finding comes from code inspection. The full boundary has not been reproduced in Chrome.
+
+T13, clinical sign-off, real pilot participation and hosted checks remain open. No outreach, AWS access or deployment occurred.
+
 ### M2B private workshop rehearsal
 
 The owner authorized local review of a preliminary proposal only. The Word document and case JSON stay outside Git. The development-only workshop uses the local JSON pointer described in the README. A reviewer has been identified by the owner. Professional scope, sources, exact case decisions and signed approval remain pending. Zero clinical cases are eligible for release.
 
 The private run passed six engine checks using the draft, including three illustrative paths, measurement availability, gated responses and replay isolation. These are developer checks. Independent reviewer expectations are still required. Chrome exercised profile selection, signal loss, interview, pause, manual closure, the timed alert, timeout, retry and mobile layout. The ordinary build passed lint, type checking, 28 unit/service tests, build and 16 affected browser checks. The extended production isolation test also passed separately. A local scan of 119 files found none of 35 selected private markers. No clinical validation, public upload or AWS operations occurred.
+
+### M5A local verification
+
+2026-12-21 · Windows, Node 24.24.0, working tree based on [f316679](https://github.com/kano96/rescuelab/commit/f316679ea435cf33a0ee216e98c45685a4fa82fc). The owner authorized local synthetic checks while the reviewer evaluates the proposal. The private case was outside this test run. No deployment or AWS access.
+
+**Capacity.** Before the fix, 100 begin calls with no completions left an empty history and the 101st call returned 429. The UI previously reset a discarded attempt without releasing the service reservation. The [service](../../src/rehearsal/service.ts) now discards only pending IDs from the active session. A failed discard is retried before starting another attempt. Completed summaries still require explicit deletion. Unit checks exercised workspace cleanup and simulated expiry at 100 workspaces, plus 105 discard cycles at the last available attempt slot. The isolated browser check filled 99 slots via the API, started the last run in the UI, then tested failed and successful release, saturation messaging and guest fallback. These are record limits. Production request rate controls and provider quotas remain unverified.
+
+**Integrity.** The isolated API rejected an unexpected origin and request format, returned no-store responses and resolved two concurrent matching completions to one history entry. A delayed replay after deletion returned 404. The [restart rehearsal](../../scripts/recovery.ts) used the same loopback origin across processes. The old session was denied, a new history was empty and the guest recovered a paused attempt with its prior question intact. Guest entry, interview, debrief and retry passed on the candidate, the reconstructed f316679 baseline and the candidate again. Both versions used the installed dependencies. The branch and working files stayed in place.
+
+**Remaining evidence.** No screen reader speech, physical phone, live advisory database, hosted cache, cloud quota, real user access or pilot results were verified here. Chrome and Edge share Chromium. Check other engines separately. Clinical sign-off and T13 remain open.
+
+**Repeatable checks.** The full [local command](../../README.md#verification) exited successfully. TypeScript, lint, 30 unit/service tests, candidate and isolated builds, 13 isolated Chrome checks and 27 ordinary Chrome checks passed. The delayed history test held the first profile’s response until the second had loaded. The second history stayed empty. The ordinary build denied the workshop API and both student routes. Targeted marker scans passed on 56 ordinary and 75 isolated files. Candidate build orAvXa1bhGQ2K3NuTnTUQ passed before and after baseline build 5ZH8D6C5hFg4HSyjb8fHH. The ordinary suite also passed all 27 checks in Edge. Both covered keyboard navigation, reduced motion, 320 px layout, 200% CSS zoom, both themes, interrupted sessions, debrief and retry.
+
+**Warm performance.** Five samples per condition using the [M3A measurement method](#m3a-local-verification). Desktop used 1366 × 900. Emulation used 390 × 844, 4× CPU slowdown, 100 ms latency and 4/1 Mbps down/up. All 20 local samples met the 3 s and 200 ms targets for these proxies.
+
+| Browser and profile | Entry median (range), ms | Feedback median (range), ms |
+|---|---:|---:|
+| Chrome 159.0.8154.110 desktop | 135 (132–159) | 29 (27–44) |
+| Chrome mobile emulation | 522 (472–599) | 41 (39–74) |
+| Edge 159.0.4402.72 desktop | 149 (119–169) | 28 (28–45) |
+| Edge mobile emulation | 508 (447–579) | 40 (36–41) |

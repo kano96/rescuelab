@@ -111,3 +111,34 @@ test("Independent clients, foreign IDs and stale completions stay isolated", () 
   assert.throws(() => send(pending), status(401));
   assert.throws(() => login("Sam", alex.lab), status(401));
 });
+
+test("Workspace capacity releases on clear and expiration", () => {
+  const { alex, login, send, advance } = fixture();
+  for (let n = 1; n < 100; n++) login("Sam");
+  assert.throws(() => login("Sam"), status(429));
+  send({ op: "clear", lab: alex.lab });
+  login("Sam");
+  assert.throws(() => login("Sam"), status(429));
+  advance();
+  login("Alex");
+});
+test("Completed and pending attempts share capacity. Discard cannot undo completion", () => {
+  const { alex, send, begin, payload, id } = fixture();
+  const row = send(payload);
+  for (let n = 1; n < 99; n++) begin();
+  const pending = begin();
+  assert.throws(() => begin(), status(429));
+  assert.throws(() => send({ ...alex, op: "discard", id }), status(409));
+  for (let i = 0; i < 2; i++) send({ ...alex, op: "discard", id: pending });
+  assert.throws(() => send({ ...payload, id: pending }), status(404));
+  assert.deepEqual(send({ ...alex, op: "list" }), [row]);
+  for (let i = 0; i < 105; i++) {
+    const next = begin();
+    assert.throws(() => begin(), status(429));
+    send({ ...alex, op: "discard", id: next });
+  }
+  begin();
+  send({ ...alex, op: "delete", id });
+  begin();
+  assert.throws(() => begin(), status(429));
+});

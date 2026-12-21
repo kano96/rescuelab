@@ -213,6 +213,7 @@ type PracticeProps = {
   student?: {
     leave: () => void;
     begin: () => Promise<string>;
+    discard: (id: string) => void;
     complete: (id: string, state: Orientation) => Promise<void>;
   };
   entry?: PracticeEntry;
@@ -310,7 +311,7 @@ function Attempt({
   >("idle");
   const [retrySave, setRetrySave] = useState(0);
   const [starting, setStarting] = useState(false);
-  const [startError, setStartError] = useState(false);
+  const [startError, setStartError] = useState("");
   useEffect(() => {
     if (!student || phase !== "complete") return;
     let current = true;
@@ -379,11 +380,15 @@ function Attempt({
       void gate(async () => {
         if (student) {
           setStarting(true);
-          setStartError(false);
+          setStartError("");
           try {
             attemptId.current = await student.begin();
-          } catch {
-            setStartError(true);
+          } catch (error) {
+            setStartError(
+              error instanceof Error && error.name === "CapacityError"
+                ? "Practice limit reached. Return to the dashboard and delete a summary or sign out to release unfinished attempts."
+                : "Practice could not start. Try again or return to the dashboard.",
+            );
             return;
           } finally {
             setStarting(false);
@@ -399,7 +404,7 @@ function Attempt({
   }
   function begin(start: boolean) {
     setSaveStatus("idle");
-    setStartError(false);
+    setStartError("");
     setDark(false);
     open(null);
     select("Interview");
@@ -497,11 +502,7 @@ function Attempt({
       </div>
       <main className="mbounds">
         {notice && <div role="alert">{notice}</div>}
-        {startError && (
-          <p role="alert">
-            Practice could not start. Try again or return to the dashboard.
-          </p>
-        )}
+        {startError && <p role="alert">{startError}</p>}
         {!student && (local || catalog.length > 0) && ready && (
           <div
             className="scenarioSwitch"
@@ -915,7 +916,13 @@ function Attempt({
               </button>
             </>
           ) : modal === "reset" ? (
-            <button className="mcta" onClick={() => restart(false)}>
+            <button
+              className="mcta"
+              onClick={() => {
+                student?.discard(attemptId.current);
+                restart(false);
+              }}
+            >
               Discard and exit
             </button>
           ) : (

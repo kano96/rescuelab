@@ -68,4 +68,7 @@ if (process.argv.includes("--preview")) {
     "tests/catalog.spec.ts",
     "tests/student.spec.ts",
   ]);
+  if (process.argv.includes("--recovery")) {
+    run(["node_modules/tsx/dist/cli.mjs", "scripts/recovery.ts", dir]);
+  }
 }

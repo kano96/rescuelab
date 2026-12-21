@@ -18,6 +18,7 @@
     "test": "tsx --test tests/engine.test.ts tests/ambulance.test.ts tests/review.test.ts tests/student.test.ts",
     "test:catalog": "npm run build && tsx scripts/catalog-test.ts",
     "preview:student": "tsx scripts/catalog-test.ts --preview",
+    "verify:local": "npm run typecheck && npm run lint && npm test && npm run build && npm run review:assets && tsx scripts/catalog-test.ts --recovery && npm run test:e2e",
     "test:e2e": "playwright test"
   },
   "dependencies": {

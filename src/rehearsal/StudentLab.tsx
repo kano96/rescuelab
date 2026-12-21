@@ -30,12 +30,15 @@ async function post<T>(payload: object, keepalive = false): Promise<T> {
     signal: AbortSignal.timeout(5000),
   });
   if (response.status === 401) throw new SessionExpired();
+  if (response.status === 429)
+    throw new DOMException("Rehearsal full", "CapacityError");
   if (!response.ok) throw Error("Request failed");
   return response.json();
 }
 export default function StudentLab() {
   const lab = useRef<string | null>(null);
   const active = useRef<Ticket | null>(null);
+  const discarded = useRef<string | null>(null);
   const changeId = useRef(0);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -53,6 +56,7 @@ export default function StudentLab() {
 
   const reset = useCallback(() => {
     active.current = null;
+    discarded.current = null;
     setTicket(null);
     setRun(false);
     setResult(null);
@@ -90,6 +94,10 @@ export default function StudentLab() {
         await post({ op: "logout", lab: old.lab, token: old.token });
     } catch (error) {
       if (error instanceof SessionExpired) expire();
+      else if (error instanceof Error && error.name === "CapacityError")
+        setProblem(
+          "All rehearsal spaces are in use. Try later or continue as a guest.",
+        );
       else
         setProblem(
           "Profile service unavailable. Try again or continue as a guest.",
@@ -206,8 +214,23 @@ export default function StudentLab() {
             setRun(false);
           },
 
-          begin: async () =>
-            (await request<{ id: string }>(ticket, "begin")).id,
+          discard: (id) => {
+            discarded.current = id;
+            void request(ticket, "discard", { id })
+              .then(() => {
+                if (discarded.current === id) discarded.current = null;
+              })
+              .catch(() => {
+                /* Retry before reserving another slot. */
+              });
+          },
+          begin: async () => {
+            if (discarded.current) {
+              await request(ticket, "discard", { id: discarded.current });
+              discarded.current = null;
+            }
+            return (await request<{ id: string }>(ticket, "begin")).id;
+          },
           complete: async (id, state) => {
             if (!(await availableNow(entry)))
               throw Error("Version unavailable");

@@ -62,7 +62,15 @@ for (const profile of ["desktop", "mobile-emulation"])
         await button("Discard and exit").click();
         await expect(button("Start simulation")).toBeVisible();
       }
-      const result = { profile, chrome: browser.version(), samples };
+      const result = {
+        profile,
+        channel: process.env.PW_CHANNEL || "chrome",
+        version: browser.version(),
+        samples,
+        overTarget: samples.filter(
+          ({ entry, feedback }) => entry > 3000 || feedback > 200,
+        ).length,
+      };
       console.log(JSON.stringify(result));
       await info.attach("timings", {
         contentType: "application/json",
