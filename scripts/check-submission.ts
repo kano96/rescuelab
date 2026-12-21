@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve, sep } from "node:path";
-import { checkSubmission } from "./submission";
+import { checkSubmission, submissionFails } from "./submission";
 
 const result = checkSubmission(name => {
   const path = resolve(name);
@@ -10,5 +10,5 @@ const result = checkSubmission(name => {
 });
 console.log(result);
 console.log("External access, evidence validity and publication approval UNVERIFIED");
-if (result.errors.length || (process.argv.includes("--strict") && result.pending.length))
+if (submissionFails(result, process.argv.includes("--strict")))
   process.exitCode = 1;

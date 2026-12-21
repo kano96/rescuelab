@@ -47,3 +47,12 @@ For each path, record ordered inputs and times, expected observations after each
 4. Run `npm run build` followed by `npm run review:assets` to check known synthetic markers in public files, static assets and prerendered pages. The ignored local directory holds generated synthetic output only. Store actual drafts, decisions and identities outside the repository. Never put private data into test fixtures.
 
 Compare the report against independently supplied expectations before signing. Selection checks a supplied decision. It cannot authenticate a reviewer, verify clinical accuracy or authorize publication. The radio adapter cannot run a clinical case.
+
+## Handling reviewer corrections privately
+
+1. Keep the original submission and the returned worksheet separately outside Git. Record each requested edit against its source, action, event number, disclosure, unit and affected criterion. Leave unclear values unresolved and ask the reviewer for the expected behavior.
+2. Withdraw the old decision for the edited candidate. Version the changed case and corresponding traces together when case identity changes. Increment the engine, model or rubric version when its rules change. Preserve the original bundle for audit.
+3. With the appropriate private scenario adapter, replay baseline, adverse and alternative paths for the exact revision. Compare each event, elapsed time, visible information, final reason, score and criterion evidence. Stop on the first mismatch in each path. A matching score alone is insufficient. If the adapter or independent expectations are missing, keep the case blocked.
+4. Return the differences for clinical resolution. Recompute the manifest after corrections. Require a fresh signed decision bound to that manifest in the private register before selection. Publication remains a separate owner decision.
+
+The [Signal Ridge regression](../tests/review.test.ts) changes only the expected message at baseline event 4 in memory. The amber criterion still references that event and the score stays unchanged. The old synthetic decision fails both before and after the trace version bump. No clinical material belongs in this fixture.

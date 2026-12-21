@@ -48,21 +48,19 @@ export function DemoMonitor({ state, send }: Props) {
         return (
           <button
             key={id}
-            aria-label={"Inspect " + label}
             aria-pressed={active}
             aria-disabled={locked}
-            aria-describedby={id + "-reading " + id + "-unit"}
             onClick={() => !locked && send(id)}
           >
             <Icon size={20} />
             <span>
               {label}
-              <small id={id + "-reading"}>
+              <small>
                 {labels[equipment]} · {observation.label}
               </small>
             </span>
             <strong>{observation.display}</strong>
-            <small id={id + "-unit"}>{unit}</small>
+            <small>{unit}</small>
             {active ? (
               <ChevronRight size={18} />
             ) : seen.includes(id) ? (

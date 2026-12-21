@@ -5,7 +5,7 @@ for (const width of [360, 1366])
     "Interactive review and practice shortcuts " + width,
     async ({ page }) => {
       await page.setViewportSize({ width, height: 850 });
-      const button = (name: string) =>
+      const button = (name: string | RegExp) =>
         page.getByRole("button", { name, exact: true });
       await page.goto("/ambulance", { waitUntil: "networkidle" });
       await page.reload({ waitUntil: "networkidle" });
@@ -72,7 +72,7 @@ for (const width of [360, 1366])
       await button("End").click();
       await button("View debrief").click();
       const detail = page.locator(".reviewDetail");
-      await button("Filter Equipment").click();
+      await button(/^Equipment \d+$/).click();
       await expect(page.getByRole("listitem")).toHaveCount(2);
       await expect(detail.getByText("Connected", { exact: true })).toHaveCount(
         1,
@@ -88,9 +88,9 @@ for (const width of [360, 1366])
       );
       await button("Next event").click();
       await expect(button("Next event")).toBeDisabled();
-      await button("Filter Notes").click();
+      await button(/^Notes \d+$/).click();
       await expect(detail).toContainText("Monitor shows no readings");
-      await button("Filter All").click();
+      await button(/^All \d+$/).click();
       await page.getByRole("listitem").nth(1).getByRole("button").click();
       await expect(detail).toContainText("Mateo");
       await expect(detail).toContainText("No observations recorded yet");
@@ -159,11 +159,11 @@ for (const width of [360, 1366])
     await page.emulateMedia({ reducedMotion: motion });
     await page.clock.install();
     await page.goto("/ambulance", { waitUntil: "networkidle" });
-    const button = (name: string) =>
+    const button = (name: string | RegExp) =>
       page.getByRole("button", { name, exact: true });
     await button("Start simulation").click();
     if (width === 360) await button("Switch to dark mode").click();
-    await button("Inspect SpO₂").click();
+    await button(/^SpO₂ /).click();
     await expect(button("Test measurement")).toBeDisabled();
     await button("Connect sensor").click();
     await button("Test measurement").click();
@@ -171,7 +171,7 @@ for (const width of [360, 1366])
       "animation-name",
       motion === "reduce" ? "none" : "equipmentSweep",
     );
-    await expect(button("Inspect Heart rate")).toBeDisabled();
+    await expect(button(/^Heart rate /)).toBeDisabled();
     await button("Simulate signal loss").click();
     await expect(page.locator(".testScope svg")).toHaveCount(0);
     await button("Reconnect").click();
@@ -204,7 +204,7 @@ for (const width of [360, 768, 1366])
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBeTruthy();
-    const button = (name: string) =>
+    const button = (name: string | RegExp) =>
       page.getByRole("button", { name, exact: true });
     await fit();
     await page.getByRole("link", { name: "Try a scenario" }).press("Enter");
@@ -237,14 +237,14 @@ for (const width of [360, 768, 1366])
       "Blood pressure",
       "Temperature",
     ])
-      await button("Inspect " + name).click();
+      await button(new RegExp("^" + name + " ")).click();
     await button("Observations").click();
     await button("Monitor shows no readings").click();
     await button("Patient prefers step-by-step explanations").click();
     await button("Pause simulation").click();
     await page.reload();
     await button("Resume").click();
-    await expect(button("Inspect Temperature")).toHaveAttribute(
+    await expect(button(/^Temperature /)).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -260,7 +260,7 @@ for (const width of [360, 768, 1366])
     await expect(items.nth(7)).toContainText("Recorded");
     await fit();
     await button("Try again").click();
-    await expect(button("Inspect Heart rate")).toBeEnabled();
+    await expect(button(/^Heart rate /)).toBeEnabled();
     await button("Pause simulation").click();
     await button("Discard session").click();
     await button("Discard and exit").click();

@@ -217,6 +217,19 @@ These drafts cannot close T18. T17 requires T16 and separate deployment approval
 
 Carry forward the physical phone, screen reader and dated dependency advisory checks. Keep the pilot subject to permission and consent. The owner must decide T13 scope and authorize cloud work and publication separately.
 
+**M6B exit recommendation.** Accept the rights inventory, private captioned rehearsal and editorial handoff as local deliverables. Keep the offline checker open until it identifies common placeholders in all required fields. See the [exit review](evidence/LOG.md#m6b-exit-review). Completing the checker does not require filling the nine release fields.
+
+### Local consolidation during clinical review
+
+**CONFIRMED** for local work. [M6B consolidation results](evidence/LOG.md#m6b-local-consolidation) close the automated rehearsal scope. The production and manual gates below remain open.
+
+1. **Close the M6B checker gap.** Treat blank values, OPEN, TBD and TODO as pending regardless of case or surrounding whitespace. Exercise each field with in-memory fixtures. Require nine pending fields on the current draft, a nonzero strict exit and a passing strict check on a complete synthetic fixture. Never write mock approvals or costs to the real handoff.
+2. **Prepare the reviewer feedback workflow.** Use Signal Ridge to rehearse a change to one expected event. Trace the affected criteria, verify the prior approval cannot carry over and document how to rerun all three paths privately when feedback arrives.
+3. **Complete available accessibility checks.** Use the [existing protocol](M3A_USABILITY.md) on a physical phone and configured screen reader when available. Record five warm samples, focus, announcements and defects separately from automation. Keep participant recruitment outside this task.
+4. **Resolve distribution evidence.** Locate owner-provided source records for the valley and ambulance, review bundled notices and identify any replacement decisions. Keep the rehearsal private. Record the advisory database date if an offline snapshot becomes available.
+
+Clinical approval, consented pilot results, T13 scope, hosted security, costs, publication and submission remain separate decisions. Prioritize one reviewed guest journey before adding cases.
+
 ## Daily working protocol
 
 Open a small Codex task; scope and acceptance criteria; implement after owner approval; run relevant checks; report actual results and suggest commit message. Keep main deployable and work in small branches if desired. Record decisions in relevant docs; future ADR files may be added with approval. Collect screenshots, usage snapshots, notes and demo footage throughout rather than reconstructing evidence.

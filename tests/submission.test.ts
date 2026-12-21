@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { checkSubmission } from "../scripts/submission";
+import { checkSubmission, submissionFails } from "../scripts/submission";
 
 function inspect(edit: (text: string, name: string) => string | undefined) {
   return checkSubmission(file => {
@@ -36,4 +36,38 @@ test("Missing disclosure and short article are rejected", () => {
     text.replace("#AWSAmplifyCompetition", ""));
   assert.ok(result.errors.includes("Missing video disclosure"));
   assert.ok(result.errors.includes("Article below 500 words"));
+});
+
+const required = ["Scenario", "Pilot", "Usage", "Gross", "Credits", "Net", "Rights", "App", "Repo", "Video"];
+
+function simulateForm(placeholder?: string) {
+  const values = required.map((field, index) =>
+    placeholder ?? (index >= 7 ? "https://example.invalid/" + field : "synthetic-only"));
+  return inspect((text, file) => {
+    if (file.endsWith("HANDOFF.md"))
+      return text.replace(/^\| (\w+) \|[^|]*\|/gm, (line, field) => {
+        const i = required.indexOf(field);
+        return i < 0 ? line : "| " + field + " | " + values[i] + " |";
+      });
+    if (file.endsWith("ARTICLE.md")) return text + "\n" + values.slice(7).join("\n");
+    return text;
+  });
+}
+
+test("Strict mode rejects blanks and mixed-case placeholders in every field", () => {
+  for (const marker of ["", "   ", " OPEN ", " open ", "\tTbD ", "tOdO", " TODO "]) {
+    const result = simulateForm(marker);
+    assert.deepEqual(result.pending, required, marker);
+    assert.ok(submissionFails(result, true));
+  }
+});
+
+test("Only a complete synthetic form passes strict structure checks", () => {
+  const complete = simulateForm();
+  assert.deepEqual(complete.errors, []);
+  assert.deepEqual(complete.pending, []);
+  assert.equal(submissionFails(complete, true), false);
+  const incomplete = simulateForm("OPEN");
+  assert.equal(submissionFails(incomplete, false), false);
+  assert.ok(submissionFails({ ...complete, errors: ["broken link"] }, true));
 });

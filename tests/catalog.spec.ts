@@ -53,7 +53,7 @@ if (isolated)
   test("Synthetic identity survives recovery and matches replay through retry", async ({
     page,
   }) => {
-    const button = (name: string) =>
+    const button = (name: string | RegExp) =>
       page.getByRole("button", { name, exact: true });
     const saved = async () =>
       runtime.replay(
@@ -85,7 +85,7 @@ if (isolated)
     expect(replay.phase).toBe("complete");
     expect(replay.events.some((e) => e.action === "name")).toBe(true);
     const event = replay.events.find((e) => e.action === "connect")!;
-    await button("Filter Equipment").click();
+    await button(/^Equipment \d+$/).click();
     await expect(page.getByRole("status")).toContainText("#" + event.seq);
     await expect(page.getByRole("status")).toContainText(event.message);
     await button("Try again").click();

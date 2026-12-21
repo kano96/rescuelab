@@ -1,7 +1,7 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
 import { ambulance } from "../src/engine/ambulance";
 const storageKey = "rescuelab:ambulance:1.1";
-const button = (page: Page, name: string) =>
+const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
 async function tabTo(page: Page, target: Locator, back = false) {
   await target.waitFor({ state: "visible" });
@@ -30,7 +30,7 @@ test("Keyboard only from landing through interruption, equipment and review", as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/", { waitUntil: "networkidle" });
   const press = (key: string) => page.keyboard.press(key);
-  const activate = async (name: string, back = false) => {
+  const activate = async (name: string | RegExp, back = false) => {
     await tabTo(page, button(page, name), back);
     await press("Enter");
   };
@@ -55,7 +55,7 @@ test("Keyboard only from landing through interruption, equipment and review", as
   await activate("Resume");
   await activate("End");
   await activate("View debrief");
-  await activate("Filter Equipment");
+  await activate(/^Equipment \d+$/);
   const list = page.getByRole("list", { name: "Session timeline" });
   await tabTo(page, list.getByRole("button").first());
   await press("End");
@@ -90,7 +90,7 @@ test("Damaged checkpoint clears safely and immediate exit leaves empty filters d
   for (const name of ["Start simulation", "End", "View debrief"])
     await button(page, name).click();
   for (const group of ["Equipment", "Interview", "Notes"])
-    await expect(button(page, "Filter " + group)).toBeDisabled();
+    await expect(button(page, group + " 0")).toBeDisabled();
   await expect(page.locator(".reviewDetail")).toContainText("No observations");
 });
 test("Blocked storage permits an in-memory timeout and retry", async ({
@@ -135,7 +135,7 @@ test("Event limit, same-time history and retry after a restored long session", a
   await page.goto("/ambulance", { waitUntil: "networkidle" });
   await expect(page.getByText(/Session limit reached/)).toBeVisible();
   await expect(page.getByRole("listitem")).toHaveCount(500);
-  await button(page, "Filter Equipment").click();
+  await button(page, /^Equipment \d+$/).click();
   const timeline = page.getByRole("list", { name: "Session timeline" });
   await timeline.getByRole("button").first().press("End");
   await expect(page.getByRole("status")).toContainText("#500");

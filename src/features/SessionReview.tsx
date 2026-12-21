@@ -69,7 +69,6 @@ export function SessionReview({ state, runtime, draft }: Props) {
             <button
               key={g}
               aria-pressed={group === g}
-              aria-label={"Filter " + g}
               disabled={!count}
               onClick={() => {
                 filter(g);

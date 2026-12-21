@@ -38,10 +38,14 @@ The learning goal is a hypothesis. Obtain actual pilot observations before repor
 |---|---|---|
 | [Ambulance](../public/ambulance.png) | fa52d43 added the file and the [README](../README.md#implementation) identifies OpenAI ImageGen. Git blob 0f6064e6663dfbbda2ca3194547a67bf07437883. | Obtain the original generation record and owner confirmation of distribution and video rights. |
 | [Valley](../public/valley.svg) | 01e3c36 added the SVG. Its use elements reference internal definitions. Git blob 0d5418184bcbc32ed97171174f330b37c7e6a0cd. | Authorship and permission remain undocumented. Obtain source evidence or approve replacement. |
-| [Third-party notices](../public/THIRD-PARTY-NOTICES.txt) | bdf58cf includes Lucide, Feather, Manrope and IBM Plex Sans notices. See [direct packages](M6A_EVIDENCE.md#rights-review). | Retain notices, check final distributed files and transitive dependencies. |
+| [Third-party notices](../public/THIRD-PARTY-NOTICES.txt) | The local consolidation adds Next.js, React and React DOM to the Lucide, Feather, Manrope and IBM Plex Sans notices. The installed license texts for all six direct runtime packages matched after whitespace normalization. | Check the actual distribution and any additional transitive obligations. |
 
 The rehearsal shows both unconfirmed images. Exclude that footage from any public cut until cleared. The project MIT license alone cannot establish media rights.
 
+The lockfile has 74 non-development entries excluding the root. All have license and integrity metadata. Fourteen include LGPL terms for platform-specific image tooling. The caniuse-lite entry lists CC-BY-4.0. Check which files actually ship before finalizing notices. Metadata alone cannot establish clearance or a current advisory status.
+
 ## Offline verification
+
+Empty cells and the exact placeholders OPEN, TBD and TODO remain pending regardless of case or surrounding whitespace. The [tests](../tests/submission.test.ts) use in-memory substitutions. Leave real handoff values open until evidence exists.
 
 Run `npm run review:submission` for a draft check. Add `-- --strict` to fail on missing handoff values as well. The checker covers local inline Markdown links and heading fragments, script and caption agreement, cue timing, disclosure and minimum article length. External availability and evidence authenticity require separate verification. Never treat a successful command as release approval.

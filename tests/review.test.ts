@@ -113,3 +113,48 @@ test("Trace version changes are identified even when paths match", () => {
   assert.equal(result.passed, false);
   assert.match(result.text, /Blocked change in traceVersion/);
 });
+
+import { radio, version } from "../src/engine/radio";
+import { ridge } from "../src/scenarios/ridge";
+import { guestCatalog, reviewManifest } from "../src/scenarios/review";
+
+test("Signal Ridge correction isolates the affected criterion and withdraws the old decision", () => {
+  const source = "rules";
+  const original = {
+    engine: version, model: ridge.version, rubric: ridge.rubric,
+    traces: readFileSync("tests/fixtures/radio-traces.json", "utf8"),
+    content: JSON.stringify({
+      schema: 1, id: ridge.id, version: ridge.version,
+      sources: [{ id: source, edition: ridge.version, section: "Signal Ridge" }],
+      actions: radio.actions.map(id => ({ id, label: id, source })),
+      observations: [{ id: "signal", unit: "points", initial: String(ridge.initial), source }],
+      disclosures: [{ id: "read", rule: "Reveal signal", action: "scan", observation: "signal", source }],
+      transitions: [{ id: "tune", timing: "on tick", change: "gain", action: "amber", observation: "signal", source }],
+      criteria: ridge.criteria.map(({ action, title }) => ({ id: action, action, evidence: title, source })),
+      traces: pathNames.map(id => ({
+        id, expected: id, terminal: fixture.paths[id].terminal,
+        transition: "tune", criterion: "amber", source,
+      })),
+    }),
+  };
+  const manifest = reviewManifest(original);
+  const register = new Map([[ridge.id, { ...manifest, status: "approved", reviewRef: "synthetic-test-only" }]]);
+  assert.deepEqual(guestCatalog([original], register), [{ id: ridge.id, version: ridge.version }]);
+
+  const edited = structuredClone(fixture);
+  edited.paths.baseline.steps[3].message = "Synthetic correction";
+  const updated = { ...original, traces: JSON.stringify(edited) };
+  const results = radioReport(updated.traces).results;
+  const baseline = results.find(r => r.name === "baseline")!;
+  assert.deepEqual(results.filter(r => !r.passed).map(r => r.name), ["baseline"]);
+  assert.equal(baseline.difference?.step, 4);
+  assert.equal(baseline.difference?.field, "message");
+  assert.equal(baseline.expected.evidence.amber, baseline.difference?.step);
+  assert.equal(baseline.actual.score, baseline.expected.score);
+  assert.notEqual(reviewManifest(updated).traceHash, manifest.traceHash);
+  assert.deepEqual(guestCatalog([updated], register), []);
+  const revision = { ...updated, traces: JSON.stringify({ ...edited, version: "1.0.1" }) };
+  assert.notEqual(reviewManifest(revision).bundleHash, manifest.bundleHash);
+  assert.deepEqual(guestCatalog([revision], register), []);
+  assert.ok(handoff(original.traces).passed);
+});

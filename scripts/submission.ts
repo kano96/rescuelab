@@ -45,9 +45,13 @@ export function checkSubmission(read: (file: string) => string | undefined) {
   if (header !== "WEBVTT" || !speech || spoken !== speech) errors.push("Caption/script mismatch");
   for (const field of ["Scenario","Pilot","Usage","Gross","Credits","Net","Rights","App","Repo","Video"]) {
     const value = form.split("\n").find(s=>s.startsWith("| "+field+" |"))?.split("|")[2]?.trim();
-    if (!value || value === "OPEN") pending.push(field);
+    if (!value || /^(open|tbd|todo)$/i.test(value)) pending.push(field);
     else if (["App","Repo","Video"].includes(field)
       && (!/^https:\/\/\S+$/.test(value) || !article.includes(value))) pending.push(field);
   }
   return { errors, pending, words: count, cues: blocks.length, seconds: end };
+}
+
+export function submissionFails(result: ReturnType<typeof checkSubmission>, strict: boolean) {
+  return result.errors.length > 0 || (strict && result.pending.length > 0);
 }

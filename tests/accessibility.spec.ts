@@ -6,7 +6,7 @@ for (const dark of [false, true]) {
     async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 680 });
       await page.goto("/ambulance", { waitUntil: "networkidle" });
-      const button = (name: string) =>
+      const button = (name: string | RegExp) =>
         page.getByRole("button", { name, exact: true });
       const press = (key: string) => page.keyboard.press(key);
       const fit = async () =>
@@ -44,16 +44,14 @@ for (const dark of [false, true]) {
       await press("Tab");
       await expect(button("Observations")).toBeFocused();
       for (let i = 0; i < 4; i++) await press("Tab");
-      const heart = button("Inspect Heart rate");
+      const heart = button(/^Heart rate /);
       await expect(heart).toBeFocused();
-      await expect(heart).toHaveAccessibleDescription(
-        "Disconnected · Not measured bpm",
-      );
+      await expect(heart).toHaveAccessibleName(/^Heart rate Disconnected · Not measured — bpm$/);
       await press("Enter");
       await expect(heart).toBeFocused();
       await expect(heart).toBeDisabled();
       await press("Tab");
-      await expect(button("Inspect SpO₂")).toBeFocused();
+      await expect(button(/^SpO₂ /)).toBeFocused();
       // Sample opaque text against its rendered panel. Exclude illustration overlays.
       const ratios = await page
         .locator(

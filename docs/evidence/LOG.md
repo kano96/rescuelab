@@ -462,3 +462,25 @@ The draft submission check found no structural errors. It counted 721 whitespace
 The private rehearsal used the clean b6cd99e ordinary build, an isolated Chrome session and 16 automated guest actions. The [narration guide](../M6A_VIDEO.md#narration-guide-for-the-private-rehearsal) reflects the revised equipment and debrief timings. The silent VP8 WebM includes a separate caption band. Chrome reported 1440 × 1080 and 165.111 seconds with the final frame duration estimated at 125 ms. Checked frames at 2, 70, 108 and 163 seconds for framing and caption readability. No recorded voice, clinical material, physical device verification or public playback claim. The video stays in ignored local storage.
 
 All 38 tests passed including four submission checks. Lint, TypeScript, production build and targeted marker scan of 56 ordinary files passed. No app runtime changes or full browser suite rerun. No deployment, AWS activity or external publication.
+
+### M6B exit review
+
+2026-12-21 · [b29c50a — test: automate submission checks and prepare M6B demo materials](https://github.com/kano96/rescuelab/commit/b29c50a9d63449628705021349702b3582a1504e) changed 11 files. GitHub main matched the full SHA at push time. HEAD and the local origin/main reference matched before this review. The private recording, clinical draft and separate local HTML presentation were outside the commit.
+
+On b29c50a all 38 tests passed again. The release report matched three synthetic paths and listed 448 lock entries. Advisory status remains unverified. The draft check counted 721 words and 32 cues ending at 165 seconds, with no structural errors. Strict mode correctly exited 1 for the nine [pending fields](../M6B_HANDOFF.md#evidence-to-collect). The repository URL is present but anonymous access remains unverified.
+
+**Defect at b29c50a.** A read-only test supplied checkSubmission with an in-memory copy of the handoff replacing each OPEN value with TBD. Only App and Video remained pending. Scenario, Pilot, Usage, Gross, Credits, Net and Rights incorrectly appeared complete. The actual handoff was unchanged. See [regression coverage](../ROADMAP.md#local-consolidation-during-clinical-review).
+
+The rights inventory, private rehearsal and editorial handoff meet their local preparation objectives. Public rights clearance, recorded narration, the clinical decision, pilot and hosted evidence remain outstanding. No new build, browser suite, private case access, AWS activity or publication occurred in this review.
+
+### M6B local consolidation
+
+2026-12-21 · Working tree based on b29c50a. The [submission tests](../../tests/submission.test.ts) exercise blanks and mixed-case OPEN, TBD and TODO across all ten fields. The real draft passes structural checks with nine pending values. Strict mode exits 1 as expected. A complete synthetic form passes the strict decision in memory. No real evidence values changed.
+
+**Reviewer workflow.** The [correction protocol](../CLINICAL_REVIEW_TEMPLATE.md#handling-reviewer-corrections-privately) uses a synthetic exercise. A changed expectation at baseline event 4 isolated a message mismatch linked to amber despite an unchanged score. The other two paths matched. The prior synthetic decision could not select either edited version. The original three-path release report still passed.
+
+**Accessibility.** Local Chrome with axe-core 4.14.1 checked landing, briefing, practice, signal loss, filtered review and dark retry at 390 and 1366 px with reduced motion. The initial run reported visible label mismatches on the five sensor buttons and five filters. Native button names now include visible status and units or filter counts. The repeat found no label mismatches. A target-size warning appeared on dark retry at 390 px with the third sensor at the viewport edge. The 325 × 47 px button passed the Playwright actionability check and the warning cleared after scrolling to center. Verify touch and focus on a physical phone. Some automated contrast checks remained inconclusive. Screen reader speech remains unverified.
+
+**Quality.** 41 unit and service tests, 13 isolated and 27 ordinary Chrome checks passed. Five warm desktop samples ranged from 116 to 145 ms for entry and 29 to 30 ms for feedback. Five emulated mobile samples ranged from 420 to 559 ms and 40 to 42 ms. Lint, typecheck and build passed. Targeted scans found no known markers in 75 isolated and 56 ordinary files.
+
+**Release limits.** See the [rights inventory](../M6B_HANDOFF.md#rights-inventory). All six direct runtime license texts are now represented. Artwork evidence, final distribution review and a dated advisory check remain outstanding. No private clinical content, participant outreach, hosting or publication was involved. Close M6B local rehearsal only.
