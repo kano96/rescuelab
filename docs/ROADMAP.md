@@ -234,6 +234,17 @@ Clinical approval, consented pilot results, T13 scope, hosted security, costs, p
 
 **CONFIRMED** for read-only account checks and local preparation only. The [preview runbook](M7B_PREVIEW.md) separates the local package, proposed permissions, cost limits and recovery. [M7B evidence](evidence/LOG.md#m7b-local-preview-preparation) covers the adapter rehearsal. T05 remains open until a separately authorized hosted test. No IAM or cloud changes are approved.
 
+### M7C offline preview checks
+
+**CONFIRMED** for offline checks only after [M7B local closure](evidence/LOG.md#m7b-local-closure). See the [local results](evidence/LOG.md#m7c-offline-results) and [rehearsal instructions](M7B_PREVIEW.md#m7c-offline-rehearsal). Keep T05 on hold.
+
+1. Draft separate IAM policy templates for inspection, bootstrap, source transfer and preview deployment. Use placeholders and Ohio only. Isolate wildcard upload actions for explicit acceptance. Omit role passing until a specific role and service are justified.
+2. Test the templates offline with allowed preview cases and rejected production, other app, other region, foreign role and billing changes. Document what requires later verification against effective AWS permissions. Model the upload exception separately because it cannot enforce an app ARN.
+3. Prepare a USD 0 out-of-pocket checklist. Block on stale or missing evidence for Free Plan duration, eligible credits, bill, Basic allowances, overages, compute, logs and automatic resources. Treat credits as funding only. Require a fresh review before any cloud action.
+4. Compare the clean export against a revision-bound inventory including configuration and exclusions. Reject unexpected files, symlinks and private inputs. Rehearse first-release containment without a previous deployment and document visibility, stop criteria and the hosted guest checks for T05.
+
+Require separate owner decisions for permission changes and for a hosted preview. A successful offline review authorizes neither. Keep clinical drafts outside the preview.
+
 ## Daily working protocol
 
 Open a small Codex task; scope and acceptance criteria; implement after owner approval; run relevant checks; report actual results and suggest commit message. Keep main deployable and work in small branches if desired. Record decisions in relevant docs; future ADR files may be added with approval. Collect screenshots, usage snapshots, notes and demo footage throughout rather than reconstructing evidence.

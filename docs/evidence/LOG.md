@@ -504,3 +504,15 @@ The temporary Next.js build passed a loopback Chrome guest journey through retry
 The ordinary verify:local run passed types, lint, 41 tests, 13 isolated and 27 ordinary Chrome checks. Marker scans passed on 75 isolated and 56 ordinary files. Service restart and candidate, f316679, candidate recovery passed. The first hosted preview will have no previous deployment. No cloud rollback was attempted.
 
 No AWS resources, IAM policies, plan changes, deployments, hosted builds, uploads or paid cost queries. The [cost review](../M7B_PREVIEW.md#financial-stop-conditions) remains a precondition for separate owner approval. The local package is not proof of future charges or AWS availability.
+
+### M7B local closure
+
+2026-12-21 · [7f905e2](https://github.com/kano96/rescuelab/commit/7f905e2b73615978616a951ed011d994899f93b0) matched HEAD and the local origin/main reference. The tracked config and exclusions were unchanged. All 40 newly exported files matched their counterparts in the earlier rehearsal by SHA-256. Rechecking the existing adapter output passed for 179 files, seven route entries and NodeJs-24.x. All 41 unit tests passed again. Build and Chrome results above belong to the earlier rehearsal. This comparison covers inputs only and does not establish reproducible builds.
+
+M7B local preparation is complete. Identity was checked during the rehearsal, the package was exercised locally, and permission, cost and recovery procedures are documented. T05 remains open. Effective deploy permissions, current cost coverage, hosted routing and first-release containment remain unverified. No AWS calls or uploads during this review. [M7C](../ROADMAP.md#m7c-offline-preview-checks) is proposed only. Clinical approval remains separate.
+
+### M7C offline results
+
+2026-12-21 · Local work based on 7f905e2. Four [offline tests](../../tests/preview.test.mjs) passed for draft access scopes including the transfer exception, financial evidence, first-release failure handling and Git export integrity. The 40-file export passed. Added HTML and API directory, changed config and missing config were rejected. Windows blocked test junction creation with EPERM. The passing link case uses mocked filesystem metadata. The default checklist exited 1 with 13 missing financial fields and five outstanding rehearsal checks.
+
+Typecheck, lint, 41 existing tests and the ordinary production build passed. No known review markers appeared in 56 browser assets and prerendered files. No app behavior changed. Chrome and the adapter build were not repeated. No account access, policy validation in AWS, grants, upload, provisioning or deployment. [M7C instructions](../M7B_PREVIEW.md#m7c-offline-rehearsal) describe the remaining limits. T05 and owner approval remain open.
