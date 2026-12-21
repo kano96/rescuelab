@@ -245,6 +245,17 @@ Clinical approval, consented pilot results, T13 scope, hosted security, costs, p
 
 Require separate owner decisions for permission changes and for a hosted preview. A successful offline review authorizes neither. Keep clinical drafts outside the preview.
 
+### M7D preview readiness review
+
+**CONFIRMED** for local rehearsal and read-only AWS checks after [M7C local closure](evidence/LOG.md#m7c-local-closure). [Readiness report](M7D_READINESS.md) recommends holding deployment. The Dec 24 T05 checkpoint remains at risk.
+
+1. Repeat offline packaging from the reviewed revision using cached dependencies only. Record the source and adapter versions, compare route and asset checks, and repeat guest retry and private route denial on loopback. If the adapter is unavailable, record the gap. Exercise an actual filesystem link in an allowed disposable environment when available.
+2. Map each planned API operation to its draft grant and document omissions, including containment. Keep wildcard transfer and role passing withheld. With separate approval for AWS checks, reconfirm the project identity, MFA, Ohio region, existing access and app ownership. Track Access Analyzer and effective permissions separately. Stop if checks require additional access or uncertain cost.
+3. Prepare a private evidence sheet for the [financial checks](M7B_PREVIEW.md#financial-stop-conditions). Record source, time and assumptions. Refresh actual plan, credits, allowances, logs, automatic resources and exposure only with approved read access. Require supported USD 0 personal exposure immediately before any approved action. Unknowns block progress.
+4. Separate the preflight decision from the hosted T05 results. Document who can restrict access, how to confirm containment without a rollback target, asset rights and synthetic-only visibility. Leave real HTTPS, guest retry, private route denial and observed usage pending until tested. Obtain separate owner decisions for IAM changes and deployment.
+
+Exit with a redacted readiness report listing verified checks, unknowns and stop conditions. A report can recommend holding the preview. It cannot authorize a release.
+
 ## Daily working protocol
 
 Open a small Codex task; scope and acceptance criteria; implement after owner approval; run relevant checks; report actual results and suggest commit message. Keep main deployable and work in small branches if desired. Record decisions in relevant docs; future ADR files may be added with approval. Collect screenshots, usage snapshots, notes and demo footage throughout rather than reconstructing evidence.
