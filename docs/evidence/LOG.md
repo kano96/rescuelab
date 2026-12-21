@@ -484,3 +484,23 @@ The rights inventory, private rehearsal and editorial handoff meet their local p
 **Quality.** 41 unit and service tests, 13 isolated and 27 ordinary Chrome checks passed. Five warm desktop samples ranged from 116 to 145 ms for entry and 29 to 30 ms for feedback. Five emulated mobile samples ranged from 420 to 559 ms and 40 to 42 ms. Lint, typecheck and build passed. Targeted scans found no known markers in 75 isolated and 56 ordinary files.
 
 **Release limits.** See the [rights inventory](../M6B_HANDOFF.md#rights-inventory). All six direct runtime license texts are now represented. Artwork evidence, final distribution review and a dated advisory check remain outstanding. No private clinical content, participant outreach, hosting or publication was involved. Close M6B local rehearsal only.
+
+### M7A read-only AWS preflight
+
+2026-12-21 · Verified the same project account in two console sessions. The AWS Free Plan was active with promotional credit remaining and no credit used. The current December bill showed no charges after tax at inspection time. The plan ends at its displayed deadline or credit exhaustion, whichever comes first. The separate credit expiration does not extend the plan. Account identifiers, personal balances and screenshots are excluded.
+
+The Ohio Amplify Gen 3 usage page showed Basic, overages disabled and zero usage across active CPU, backend capacity, database storage, compute memory, transfer and requests. [Amplify pricing](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html) excludes separately billed services such as CloudWatch Logs. Recheck [Free Plan conditions](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html) and any external dependencies before requesting authorization. No hosted workload costs have been measured.
+
+The dedicated IAM user had MFA enabled. Its single inline policy allowed same-device CLI login and ListApps in us-east-2 only. The developer console denied cost and Amplify plan access. The policy does not authorize app, environment or deployment creation, role passing or plan changes. CLI renewal was canceled and remains unverified. No permissions changed, no paid cost API calls, no deployment and no resources created. Keep deployment on hold pending separate owner approval, a scoped permissions review and verified CLI identity.
+
+### M7B local preview preparation
+
+2026-12-21 · Application inputs from 7c2f882 with local preview configuration. The AWS connector could not authenticate. The owner confirmed browser authorization for the dedicated IAM profile. AWS CLI sign-in succeeded, STS matched the expected project account and development user, and Amplify Gen 3 ListApps returned zero apps in Ohio. Temporary authentication is time limited. The [permission design](../M7B_PREVIEW.md#proposed-iam-scope-for-review) was neither applied nor simulated.
+
+Used the installed Amplify skill for configuration, packaging and rollback. The owner authorized the official adapter in a disposable local copy. Exported 40 inputs including the proposed config. Node 24.24.0 and npm 11.21.3 installed 358 locked packages offline before npx fetched adapter-nextjs 1.1.0 with AWS profile access disabled. No project dependency or lockfile changes. The existing ESLint deprecation and esbuild script warnings remain. Next.js 16.5.3 built successfully. The adapter generated 49 static assets before copying public assets, a Node.js 24 compute bundle and a deployment manifest. The local checker examined 179 files, seven route entries including framework routes, an empty catalog and matching notices.
+
+The temporary Next.js build passed a loopback Chrome guest journey through retry. Student page, student API, private interview API and presentation URL returned 404. The initial Chrome launch rejected the packaging profile override. Retrying with Playwright's temporary browser profile succeeded. This test did not emulate Amplify routing or hosted compute.
+
+The ordinary verify:local run passed types, lint, 41 tests, 13 isolated and 27 ordinary Chrome checks. Marker scans passed on 75 isolated and 56 ordinary files. Service restart and candidate, f316679, candidate recovery passed. The first hosted preview will have no previous deployment. No cloud rollback was attempted.
+
+No AWS resources, IAM policies, plan changes, deployments, hosted builds, uploads or paid cost queries. The [cost review](../M7B_PREVIEW.md#financial-stop-conditions) remains a precondition for separate owner approval. The local package is not proof of future charges or AWS availability.

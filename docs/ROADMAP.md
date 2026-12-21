@@ -230,6 +230,10 @@ Carry forward the physical phone, screen reader and dated dependency advisory ch
 
 Clinical approval, consented pilot results, T13 scope, hosted security, costs, publication and submission remain separate decisions. Prioritize one reviewed guest journey before adding cases.
 
+### M7A and M7B preview preparation
+
+**CONFIRMED** for read-only account checks and local preparation only. The [preview runbook](M7B_PREVIEW.md) separates the local package, proposed permissions, cost limits and recovery. [M7B evidence](evidence/LOG.md#m7b-local-preview-preparation) covers the adapter rehearsal. T05 remains open until a separately authorized hosted test. No IAM or cloud changes are approved.
+
 ## Daily working protocol
 
 Open a small Codex task; scope and acceptance criteria; implement after owner approval; run relevant checks; report actual results and suggest commit message. Keep main deployable and work in small branches if desired. Record decisions in relevant docs; future ADR files may be added with approval. Collect screenshots, usage snapshots, notes and demo footage throughout rather than reconstructing evidence.
