@@ -64,4 +64,14 @@ Do not rely on client-side filtering; enforce authorization using server identit
 
 Draft → review pending → approved → published → retired/withdrawn. A change to clinical logic invalidates prior review for the new version. Old attempts retain version pointer and result; withdrawn cases cannot start new attempts. No editing published version in place.
 
-Persist minimal signed-in attempt data only after user-facing notice; proposed 90-day attempt retention until owner approves, deletion mechanism required before real pilot; guest results clear on reset or browser/session expiry. No raw chats by default. No production secrets or user logs in repo. Delete test data, handle cascade/anonymization policy with owner before live data, keep source version references for reproducibility. Legal/privacy review is OPEN for actual institutional commercialization.
+Guest results clear on reset or browser/session expiry. No production secrets or user logs in the repository. Legal and privacy review remains OPEN for institutional commercialization.
+
+## Student accounts
+
+**CONFIRMED 2026-12-22.** Keep guest access. Use [Amplify Gen 3 Auth](https://docs.aws.amazon.com/amplify/latest/userguide/backend-auth-config.html) for email codes and Google. Retain personal results and progress for 90 days with user-initiated deletion. This supersedes earlier retention proposals. The existing fictional student rehearsal remains isolated. No real student accounts are enabled.
+
+**PROPOSED implementation.** Give notice before saving. Derive ownership from verified server identity and enforce row-level authorization. Save only versioned scenario and engine identifiers, completion time, duration, deterministic results and necessary progress markers. Never persist patient content, drafts, raw interviews or access tokens in results. Keep guest history local unless the student explicitly opts in to saving an eligible result.
+
+Expire each result 90 days after completion in UTC. Derive progress from unexpired results. Reject expired reads even before cleanup, erase underlying records on schedule and support immediate deletion of one result or all history. Define account deletion separately from clearing history. Verify cross-account isolation, expiry boundaries, sign-out, linked identities and deletion before inviting students.
+
+Activation requires separate backend and cost approval, a Google OAuth web client with the actual Amplify backend callback and a backend-only secret. Never put that secret in Git, browser variables or chat. Verify email delivery and purge scheduling under the selected plan. The synthetic release configuration must stay backend-free until those gates are reviewed.

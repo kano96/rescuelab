@@ -126,7 +126,7 @@ The four local checks passed in [b341a51](evidence/LOG.md#m3b-local-rehearsal). 
 3. **Private dashboard prototype.** Show only the current student's synthetic summaries, with empty, loading and error states. Offer a fresh practice only for an available version. Check keyboard navigation, narrow layouts and both themes. Guest practice must remain usable if the adapter fails.
 4. **Isolation tests.** Deny guest reads, foreign IDs and stale sessions at the adapter boundary. Test back navigation, late responses after account changes and reload without persistence. Run browser and asset checks on the ordinary build. Repeat authorization tests against the actual backend before release.
 
-**T13 remains P0.** Real sign-in and storage depend on T05, T06 and owner decisions on provider, notice, retention and deletion. The proposed 90 days remain unapproved. Require server-enforced ownership and deletion tests before real student data. Deferral needs explicit owner approval. Keep T12 live AI off pending T08, T11 and separate safety and cost approval. No cloud provisioning or pilot recruitment is part of M4A.
+**T13 remains P0.** See the later [student account decisions](DATA_MODEL.md#student-accounts) for provider, retention and deletion. Require notice, server-enforced ownership and deletion tests before real student data. Deferral needs explicit owner approval. Keep T12 live AI off pending T08, T11 and separate safety and cost approval. No cloud provisioning or pilot recruitment is part of M4A.
 
 **M4A exit recommendation.** Accept the [four local checks](evidence/LOG.md#m4a-exit-and-m4b-readiness-review) as complete for the fictional profiles. Keep the ordinary guest journey independent. The 15-minute simulated session is a test setting. The reviewer remains necessary for T08 and clinical results, independently of the student prototype.
 
@@ -255,6 +255,27 @@ Require separate owner decisions for permission changes and for a hosted preview
 4. Separate the preflight decision from the hosted T05 results. Document who can restrict access, how to confirm containment without a rollback target, asset rights and synthetic-only visibility. Leave real HTTPS, guest retry, private route denial and observed usage pending until tested. Obtain separate owner decisions for IAM changes and deployment.
 
 Exit with a redacted readiness report listing verified checks, unknowns and stop conditions. A report can recommend holding the preview. It cannot authorize a release.
+
+### M7E first preview safeguards
+
+**CONFIRMED** for local safeguards following [M7D review closure](evidence/LOG.md#m7d-review-closure). The [offline decision record](M7E_SAFEGUARDS.md) and [test evidence](evidence/LOG.md#m7e-offline-safeguards) keep deployment on hold.
+
+1. **IAM review.** Compare the planned preview operations with the draft grants. Add negative test cases for unrelated environments and access changes. Document the wildcard transfer exception and any role dependencies. Keep Access Analyzer validation and effective permission checks separate and pending.
+2. **Financial exposure.** Model a bounded trial with explicit duration, build retries, traffic, compute and log retention assumptions. Map each of the eight [open declarations](M7D_READINESS.md#3-financial-review) to evidence and an expiry rule. Treat unknown costs as blockers. Keep balances private and distinguish estimates from observed usage.
+3. **First-release containment.** Rehearse a failure before any prior deployment exists. Identify the responsible operator, required permissions and every URL to restrict. Specify anonymous denial checks and escalation if access cannot be restricted. Do not assume stopping builds removes access.
+4. **Publication scope.** Reconcile [asset provenance](M6B_HANDOFF.md) with the export inventory. Record missing distribution and video rights separately. Prepare a synthetic-only visibility decision and verify private exclusions. Keep clinical drafts out of the candidate.
+
+Exit with a decision for each item and a list of evidence that still requires the owner or authorized AWS checks. Keep IAM changes and deployment subject to separate approvals. Reserve live HTTPS, guest retry, catalog, route denial and usage evidence for T05. The Dec 24 checkpoint remains at risk.
+
+### First synthetic production deployment
+
+**CONFIRMED** on 2026-12-22. The owner explicitly approved the console production destination for the synthetic ZIP. [Hosted checks](evidence/LOG.md#first-synthetic-production-deployment) satisfy the public HTTPS objective of T05 through production. The preview environment was not deployed. Prior hold decisions describe earlier reviews. No continuous deployment, future release, plan change or clinical publication is authorized by this one-time decision. Recheck metered usage after reporting catches up. Media provenance, contest evidence and clinical sign-off remain separate.
+
+### Approved release workflow and student account scope
+
+The [release workflow](RELEASES.md) supersedes manual ZIP preparation for future synthetic updates. Main changes run verification. Only an explicit request and owner approval through the protected production environment may deploy. The original synthetic release is tagged v0.1.0.
+
+T13 uses Amplify Gen 3 email and Google sign-in with 90-day results and progress retention and deletion on request. The [account design](DATA_MODEL.md#student-accounts) is approved in scope. Real sign-in, OAuth configuration, persistence and automatic deletion remain pending a separate backend rollout.
 
 ## Daily working protocol
 

@@ -528,3 +528,31 @@ All four local objectives are complete. With no input the checklist exited 1 and
 2026-12-21 · [Hold report](../M7D_READINESS.md) for 1a0e423. A real Windows junction was rejected in a disposable export and the clean export passed after removal. The first adapter run failed on a hash character in the sandbox path. A fresh Windows temporary export with AWS profiles disabled, offline npm and cached adapter 1.1.0 succeeded. Next.js 16.5.3, 358 locked packages, existing ESLint and esbuild warnings. The checker found 179 files, seven route entries and NodeJs-24.x. Local Chrome completed the ambulance interview step, sensor interruption, observation, debrief and retry. Catalog empty. Student page, presentation and POST to both excluded APIs returned 404.
 
 The AWS connector failed authentication. STS via the dedicated CLI profile matched the expected user. The installed Gen 3 app list command returned no Ohio apps. The profile lacked access to list MFA devices, list inline policies and read the account plan. The owner-opened console confirmed MFA enabled and one inline policy. Financial observations remain private. The partial checklist held with eight financial declarations missing and five hosted checks unanswered. No cloud writes, policy changes, source transfers, paid cost queries or deployments.
+
+### M7D review closure
+
+2026-12-21 · [dccb229](https://github.com/kano96/rescuelab/commit/dccb229e09742adedfd13f86b3a369b9b7f297f2) matched HEAD and the local origin/main reference. This documentation-only commit records the earlier rehearsal of 1a0e423. All four offline preview tests passed again, including the export integrity check with simulated link metadata. Submission checks reported no structural errors and nine pending fields. No new adapter build, browser run, AWS query or deployment during closure.
+
+The [readiness report](../M7D_READINESS.md) satisfies the M7D exit criterion with a HOLD decision. The four review areas are documented. Effective IAM authorization, financial coverage, first-release containment and publication rights remain unresolved. The earlier eight financial gaps are historical. Refresh time-sensitive evidence before any future decision. [M7E](../ROADMAP.md#m7e-first-preview-safeguards) is proposed only. T05 remains open.
+
+### M7E offline safeguards
+
+2026-12-21 · Working changes on dccb229. [Four decisions and unresolved evidence](../M7E_SAFEGUARDS.md). Seven preview tests passed, including sibling environments, access controls, modeled usage, simulated exposure and private file fixtures. The two-hour scenarios are hypothetical. The direct deployment ambulance remained accessible in the failure fixture and triggered escalation. No grants changed. The eight prior financial gaps were mapped to evidence and expiry rules without refreshing account data.
+
+Rechecked the existing M7D adapter output against the expanded checker. All 179 targeted files, seven routes, empty catalog, notices and three pinned graphics passed, including a duplicate icon with matching bytes. No fresh adapter build or Chrome run. The ordinary build passed and retained its local interview handler. Its separate marker scan passed on 56 files. Typecheck, lint and 41 ordinary tests passed. No application behavior changed. No AWS queries, uploads, IAM changes, provisioning or deployment. Publication and T05 remain on hold.
+
+### First synthetic production deployment
+
+2026-12-22 · Owner authorized the first public synthetic release and explicitly approved production via the Amplify Gen 3 console in Ohio. [Live application](https://rescuelab.amplify.app/) from a clean export of dccb229. All 40 ZIP entries matched the verified export by SHA-256. No workspace upload, repository connection, custom domain, database or authentication feature. The clinical draft, recording, presentation and private worksheet stayed outside the ZIP.
+
+The development profile authenticated successfully. Direct ValidatePolicy was denied. The IAM console editor reported zero errors, security findings, warnings or suggestions. A temporary Ohio grant for app creation, preview operations and source upload was limited by DateLessThan to 2026-12-22 15:40 UTC. The CLI stopped before creation when role inspection was denied. The owner-approved console flow used the new service role option without granting the development user IAM management or production deployment rights.
+
+Production deployment cuyvh31jr1 succeeded. The console showed 20 seconds for build and 8 seconds for deployment. Chrome verified landing, briefing, interview, sensor connection and interruption, observation, debrief and retry at 00:00. Anonymous HTTPS checks at 15:18 UTC returned 200 for /, /ambulance, /signal-ridge and the empty /practice-catalog.json. GET /student and /RescueLab.html and POST /api/local-interview and /api/student returned 404.
+
+The console still showed Free Plan and Basic with overages disabled after deployment. Immediate usage readings had not reflected the completed build. Recheck actual usage later. No clinical approval, media rights determination or contest submission is implied.
+
+### Versioning and manual production approval
+
+2026-12-22 · The annotated v0.1.0 tag resolves to dccb229 on GitHub. The logo change in 0449016 passed Playwright at 360 and 1366 pixels. Typecheck, lint, 41 ordinary tests, build and the 55-file marker scan passed. Seven preview tests passed. The synthetic export now contains 41 inputs.
+
+The first Actions check failed because the hosted CLI lacked amplifygen3. The [corrected verification](https://github.com/kano96/rescuelab/actions/runs/51096925452) at 42d466d passed with pinned AWS CLI 2.44.2. Production was skipped on push. GitHub requires the owner to review the production environment and accepts main only. The IAM trust editor recommended checking subject scope and audience. The exact immutable repository and environment subject has no wildcard. The permissions editor reported zero findings. No role assumption or deployment was demonstrated by the push check. See the [release guide](../RELEASES.md).
