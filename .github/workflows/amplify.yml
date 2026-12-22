@@ -4,7 +4,7 @@ run-name: ${{ inputs.deploy && 'Request production approval' || 'Verify syntheti
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'public/**', 'tests/**', 'scripts/**', '.github/workflows/amplify.yml', 'package*.json', 'amplify.jsonc', '.amplifyignore', 'next.config.ts', 'tsconfig.json']
+    paths: ['src/**', 'public/**', 'tests/**', 'scripts/**', '.github/**', 'package*.json', 'amplify.jsonc', '.amplifyignore', 'next.config.ts', 'tsconfig.json']
   workflow_dispatch:
     inputs:
       deploy:
@@ -46,10 +46,8 @@ jobs:
           )
           node scripts/check-preview.mjs "$candidate"
           echo "Verified synthetic export from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-      - name: Verify runner tools
-        run: |
-          aws --version
-          aws amplifygen3 deploy --help > /dev/null
+      - name: Verify Amplify CLI
+        run: bash .github/scripts/amplify-cli.sh
 
   production:
     needs: verify
@@ -80,6 +78,8 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           candidate=$(node scripts/preview-source.mjs | jq -er .target)
           echo "CANDIDATE=$candidate" >> "$GITHUB_ENV"
+      - name: Install verified Amplify CLI
+        run: bash .github/scripts/amplify-cli.sh
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
         with:
           aws-region: us-east-2
