@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
+import { Brand } from "../../components/Brand";
 import {
-  Activity,
   ArrowRight,
   Clock3,
   Pause,
@@ -73,12 +73,7 @@ export default function LocalWorkshop() {
   return (
     <div lang="es" className={"workshop" + (dark ? " wkNight" : "")}>
       <div className="wkNav">
-        <div className="brand">
-          <span className="logo">
-            <Activity />
-          </span>
-          Rescue<span>Lab</span>
-        </div>
+        <Brand />
         <b>Privado · v{data.version} · Pendiente de validación</b>
         <button
           onClick={() => toggle(!dark)}

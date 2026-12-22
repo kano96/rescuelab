@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { Brand } from "../components/Brand";
 import {
-  Activity,
   ArrowRight,
   Clock3,
   History,
@@ -251,12 +251,7 @@ export default function StudentLab() {
   return (
     <div className={"studentLab" + (dark ? " slDark" : "")}>
       <div className="slBar">
-        <div className="brand">
-          <span className="logo">
-            <Activity />
-          </span>
-          Rescue<span>Lab</span>
-        </div>
+        <Brand />
         <button
           aria-label={dark ? "Light mode" : "Dark mode"}
           onClick={() => setDark(!dark)}

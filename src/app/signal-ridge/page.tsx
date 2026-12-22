@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Brand } from "../../components/Brand";
 import {
-  Activity,
   ArrowRight,
   RadioTower,
   ChevronRight,
@@ -44,12 +44,7 @@ export default function RadioFixture() {
     <div id="home" className={inLab ? "dark" : ""}>
       <header>
         <div className="wrap header">
-          <div className="brand">
-            <span className="logo">
-              <Activity size={29} strokeWidth={2.6} />
-            </span>
-            Rescue<span>Lab</span>
-          </div>
+          <Brand ridge />
           {home && (
             <nav aria-label="Main">
               <a href="#home">Home</a>

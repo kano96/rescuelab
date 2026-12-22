@@ -121,7 +121,7 @@
   .landing .brand {
     font-size: 20px;
   }
-  .landing header a {
+  .landing header a:not(.brand) {
     font-size: 14px;
   }
   .landing .logo {
@@ -141,7 +141,7 @@
   .landing header {
     padding: 15px 4%;
   }
-  .landing header a svg {
+  .landing header a:not(.brand) svg {
     display: none;
   }
 }

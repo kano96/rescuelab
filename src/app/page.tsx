@@ -1,23 +1,13 @@
 import Link from "next/link";
-import {
-  Activity,
-  ArrowRight,
-  ArrowDown,
-  Clock3,
-  Ambulance,
-} from "lucide-react";
+import { Brand } from "../components/Brand";
+import { ArrowRight, ArrowDown, Clock3, Ambulance } from "lucide-react";
 import "./landing.css";
 export const metadata = { title: "RescueLab — Prehospital practice" };
 export default function Landing() {
   return (
     <div className="landing">
       <header>
-        <div className="brand">
-          <span className="logo">
-            <Activity />
-          </span>
-          Rescue<span>Lab</span>
-        </div>
+        <Brand />
         <a href="#practice">
           How it works <ArrowDown size={16} />
         </a>

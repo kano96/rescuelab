@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import type { PracticeEntry } from "../../scenarios/practiceEntry";
 import { catalog } from "../../scenarios/catalog";
 import { useRef, Suspense, useEffect, useState, useMemo } from "react";
+import { Brand } from "../../components/Brand";
 import {
   Activity,
   Ambulance,
@@ -445,12 +446,7 @@ function Attempt({
     >
       <div className="mbar">
         <div className="mbounds">
-          <div className="brand">
-            <span className="logo">
-              <Activity />
-            </span>
-            Rescue<span>Lab</span>
-          </div>
+          <Brand />
           {ready || done ? (
             student ? (
               <button
