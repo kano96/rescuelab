@@ -13,6 +13,115 @@ import {
   firstRelease,
 } from "../scripts/preview-controls.mjs";
 import { verifyExport } from "../scripts/verify-export.mjs";
+import {
+  trial,
+  estimate,
+  containment,
+  targets,
+} from "../scripts/preview-rehearsal.mjs";
+
+test("sibling environments and access changes stay outside all draft grants", () => {
+  for (const phase of Object.keys(drafts)) {
+    for (const env of ["staging", "preview-copy", "preview2", "production"]) {
+      const sibling = app + "/environment/" + env;
+      for (const action of [
+        "CreateEnvironment",
+        "GetEnvironment",
+        "ListDeploymentsForEnvironment",
+        "CreateDeployment",
+      ])
+        ok(!matches(phase, "amplifygen3:" + action, sibling, "us-east-2"));
+      ok(
+        !matches(
+          phase,
+          "amplifygen3:GetDeployment",
+          sibling + "/deployment/test",
+          "us-east-2",
+        ),
+      );
+    }
+    for (const action of [
+      "EnableAccessControl",
+      "DisableAccessControl",
+      "GetAccessControl",
+      "UpdateEnvironment",
+      "DeleteEnvironment",
+    ])
+      ok(!matches(phase, "amplifygen3:" + action, preview, "us-east-2"));
+    for (const rule of drafts[phase].Statement) {
+      deepStrictEqual(rule.Condition, {
+        StringEquals: { "aws:RequestedRegion": "us-east-2" },
+      });
+      deepStrictEqual(rule.Resource === "*", phase === "transfer");
+      deepStrictEqual(Object.keys(rule).sort(), [
+        "Action",
+        "Condition",
+        "Effect",
+        "Resource",
+      ]);
+    }
+  }
+});
+
+test("trial counts rebuilds, runtime and logs without filling financial evidence", () => {
+  deepStrictEqual(estimate(trial), {
+    builds: 2,
+    visits: 50,
+    requests: 3000,
+    transferBytes: 300000000,
+    cpuSeconds: 2700,
+    memoryGBSeconds: 5100,
+    logBytes: 10000000,
+    logByteDays: 70000000,
+  });
+  const stress = estimate({ ...trial, visitsPerHour: 250, retries: 2 });
+  deepStrictEqual(
+    [stress.cpuSeconds, stress.memoryGBSeconds, stress.logBytes],
+    [6600, 10200, 66000000],
+  );
+  ok(blockers(stress).includes("worstCaseOutOfPocketUSD"));
+  for (const invalid of [-1, 0.1, NaN, undefined, Number.MAX_SAFE_INTEGER])
+    throws(() => estimate({ ...trial, retries: invalid }));
+});
+
+test("first deployment exercise escalates any unconfirmed URL and never permits release", () => {
+  const responses = Object.fromEntries(
+    targets.map((key) => [key, { status: 403, contentAbsent: true }]),
+  );
+  const pass = { operatorReady: true, inventoryComplete: true, responses };
+  deepStrictEqual(
+    containment({
+      ...pass,
+      responses: {
+        ...responses,
+        "alias/": { status: 200, contentAbsent: false },
+      },
+    }).exposedOrUnknown,
+    ["alias/"],
+  );
+  deepStrictEqual(containment(pass), {
+    hold: true,
+    exposedOrUnknown: [],
+    next: "REVIEW_WITH_OWNER",
+  });
+  for (const key of targets)
+    for (const response of [
+      undefined,
+      { status: 200, contentAbsent: false },
+      { status: 302, contentAbsent: true },
+      { status: 403, contentAbsent: false },
+    ]) {
+      deepStrictEqual(
+        containment({ ...pass, responses: { ...responses, [key]: response } }),
+        { hold: true, exposedOrUnknown: [key], next: "ESCALATE_AND_FREEZE" },
+      );
+    }
+  for (const key of Object.keys(pass))
+    deepStrictEqual(
+      containment({ ...pass, [key]: undefined }).next,
+      "ESCALATE_AND_FREEZE",
+    );
+});
 
 test("only intended phase, action and scope match draft grants", () => {
   const actions = {
@@ -104,6 +213,17 @@ test("clean Git export rejects extra, linked, changed and missing inputs", (t) =
   writeFileSync(extra, "fixture");
   throws(() => verifyExport(target));
   rmSync(extra);
+  for (const name of [
+    "private.webm",
+    "draft.docx",
+    "private.json",
+    ".env.local",
+  ]) {
+    const fixture = join(target, name);
+    writeFileSync(fixture, "synthetic fixture");
+    throws(() => verifyExport(target));
+    rmSync(fixture);
+  }
   const api = join(target, "src/app/api");
   mkdirSync(api);
   throws(() => verifyExport(target));

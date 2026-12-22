@@ -1,0 +1,103 @@
+name: RescueLab Amplify
+run-name: ${{ inputs.deploy && 'Request production approval' || 'Verify synthetic release' }} · ${{ github.sha }}
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/**', 'tests/**', 'scripts/**', '.github/workflows/amplify.yml', 'package*.json', 'amplify.jsonc', '.amplifyignore', 'next.config.ts', 'tsconfig.json']
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Request deployment to production after checks and manual approval
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  AWS_AMPLIFY_TELEMETRY: '0'
+
+jobs:
+  verify:
+    if: github.repository == 'kano96/rescuelab' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck && npm run lint && npm test
+      - run: node --test tests/preview.test.mjs
+      - name: Build and inspect only the reviewed Git inputs
+        run: |
+          candidate=$(node scripts/preview-source.mjs | jq -er .target)
+          (
+            cd "$candidate"
+            npm ci --no-audit --no-fund
+            npx --yes @aws-amplifygen3/adapter-nextjs@1.1.0
+          )
+          node scripts/check-preview.mjs "$candidate"
+          echo "Verified synthetic export from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify runner tools
+        run: |
+          aws --version
+          aws amplifygen3 deploy --help > /dev/null
+
+  production:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://rescuelab.amplify.app/
+    concurrency:
+      group: rescuelab-production
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check main and regenerate a clean export at the approved revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          candidate=$(node scripts/preview-source.mjs | jq -er .target)
+          echo "CANDIDATE=$candidate" >> "$GITHUB_ENV"
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+        with:
+          aws-region: us-east-2
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: RescueLab-${{ github.run_id }}
+          mask-aws-account-id: true
+      - name: Deploy the synthetic export only
+        run: |
+          cd "$CANDIDATE"
+          aws amplifygen3 app get --app rescuelab > /dev/null
+          aws amplifygen3 deploy --app rescuelab --env production
+      - name: Check public routes without credentials
+        run: |
+          base=https://rescuelab.amplify.app
+          curl -fsS --retry 3 "$base/" | grep -F 'RescueLab' > /dev/null
+          curl -fsS "$base/practice-catalog.json" | jq -e '. == []'
+          for path in student RescueLab.html api/student api/local-interview; do
+            method=GET
+            if [[ "$path" == api/* ]]; then method=POST; fi
+            test "$(curl -sS -X "$method" -o /dev/null -w '%{http_code}' "$base/$path")" = 404
+          done
